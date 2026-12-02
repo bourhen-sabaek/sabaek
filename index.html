@@ -320,7 +320,7 @@ function renderBox() {
 function renderDay() {
   var d = day(), st = dayStatus();
   var h = '<div class="chips"><span class="chip">صفقات: <b>' + st.n + " / 4</b></span><span class=\"chip\">اليوم: <b style=\"direction:ltr;display:inline-block;color:" + (st.sum < 0 ? "var(--red)" : "var(--grn)") + '">' + (st.sum >= 0 ? "+" : "") + f2(st.sum) + "€</b></span><span class=\"chip\">الحد: 30€</span></div>";
-  d.trades.forEach(function (x) { h += '<div class="muted" style="margin-top:6px">' + (x.side === "buy" ? "🟢 Buy" : "🔴 Sell") + " " + f2(x.fill) + " ← " + f2(x.exit) + ' · <b style="direction:ltr;display:inline-block;color:' + (x.result < 0 ? "var(--red)" : "var(--grn)") + '">' + (x.result >= 0 ? "+" : "") + f2(x.result) + "€</b></div>"; });
+  d.trades.forEach(function (x, i) { h += '<div class="muted" style="margin-top:6px"><button class="btn" style="padding:2px 10px;margin-inline-end:8px" data-del="' + i + '">🗑</button>' + (x.side === "buy" ? "🟢 Buy" : "🔴 Sell") + " " + f2(x.fill) + " ← " + f2(x.exit) + ' · <b style="direction:ltr;display:inline-block;color:' + (x.result < 0 ? "var(--red)" : "var(--grn)") + '">' + (x.result >= 0 ? "+" : "") + f2(x.result) + "€</b></div>"; });
   $("dayBox").innerHTML = h;
 }
 function renderTrade() {
@@ -367,11 +367,19 @@ document.addEventListener("click", function (ev) {
     if (o2.moves >= 3) { $("slMsg").innerHTML = '<div class="note warn">وصلنا 3 تحريكات. خلّي الستوب وين هو.</div>'; return; }
     o2.sl = nv; o2.moves++; saveDay(); render(); return;
   }
+  if (b.dataset.del != null) {
+    var di = +b.dataset.del, dd0 = day(), tx = dd0.trades[di]; if (!tx) return;
+    if (!confirm("نفسخ الصفقة " + f2(tx.fill) + " ← " + f2(tx.exit) + "؟")) return;
+    dd0.trades.splice(di, 1); saveDay(); render(); return;
+  }
   if (b.dataset.side) { S.mSide = b.dataset.side; $("sdLbl").textContent = S.mSide === "buy" ? "Buy" : "Sell"; return; }
   if (b.id === "mOpen" || b.id === "mClosed") {
     var num = function (id) { return parseFloat(String($(id).value).replace(",", ".")); };
     var fe = num("mIn"), sl = num("mSl"), tp = num("mTp"), ex = num("mEx");
     if (!S.mSide || !isFinite(fe)) { $("mMsg").innerHTML = '<div class="note bad">اختار Buy ولا Sell واكتب سعر الدخول.</div>'; return; }
+    var pc = px();
+    if (pc != null && Math.abs(fe - pc) > 60 && !confirm("سعر الدخول " + f2(fe) + " بعيد برشا على السعر توّا (" + f2(pc) + "). متأكّد؟")) return;
+    if (isFinite(ex) && Math.abs(ex - fe) > 60 && !confirm("الفرق بين الدخول والخروج " + f2(Math.abs(ex - fe)) + "$. متأكّد؟")) return;
     var dd = day(), buyS = S.mSide === "buy";
     if (!isFinite(sl)) sl = buyS ? fe - 19 : fe + 19;
     if (!isFinite(tp)) tp = buyS ? fe + 38 : fe - 38;
