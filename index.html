@@ -142,6 +142,8 @@ var RULES = [
   "نخدمو من 10:00 لـ 20:00 (إيطاليا). السوق يقرّر: ندخلو كي تجي فرصة جاهزة.",
   "الفرصة = مستطيل: السعر يدور ساعة على الأقل (4 شمعات 15 دقيقة) بين قمّة وقاع، والعرض بين 8$ و30$. أول مستطيل: الليل 01:00–09:00.",
   "Buy Stop فوق القمّة بـ 3$، وSell Stop تحت القاع بـ 3$. كل أمر بعيد على السعر 3$ على الأقل.",
+  "درس 02/12: كي يكون الذهب طالع اليوم (+15$ ولا أكثر) ما نبيعوش، وكي يكون هابط ما نشريوش.",
+  "ما نبيعوش على دعم وما نشريوش تحت مقاومة: كي السعر ضرب البلاصة مرّتين ولا أكثر وما سكّرت حتى شمعة وراها.",
   "SL 19$، TP 38$ (2R)، لوت 0.01.",
   "صفقة وحدة في وقت واحد: كي يتفعّل أمر، الثاني يتحذف في الحين.",
   "كي توصل الصفقة 1R (+19$)، الستوب يطلع لسعر الدخول.",
@@ -240,12 +242,40 @@ function findBox() {
   if (p > b.hi + 1 || p < b.lo - 1) return { box: null, why: "out", b: b };
   return { box: b };
 }
+/* lesson of 02/12: no Sell against an up day or into support (and the mirror for Buy) */
+function trend() {
+  var C = S.candles.filter(function (c) { return c.m >= 60; }); if (C.length < 8) return { dir: 0, d: 0 };
+  var d = C[C.length - 1].c - C[0].o;
+  return { dir: d >= 15 ? 1 : d <= -15 ? -1 : 0, d: d };
+}
+function touches(lvl, isLow) {
+  var m = rome().mins, C = S.candles.filter(function (c) { return c.m + 15 <= m && c.m >= m - 4 * 60; });
+  var n = 0, prev = false, broke = false;
+  C.forEach(function (c) {
+    var t = isLow ? c.l <= lvl + 2.5 : c.h >= lvl - 2.5;
+    if (t && !prev) n++; prev = t;
+    if (isLow ? c.c < lvl - 1 : c.c > lvl + 1) broke = true;
+  });
+  return n >= 2 && !broke ? n : 0;
+}
 function plan() {
   var r = findBox(), p = px(); if (!r.box) return r;
-  var b = r.box, out = [];
-  var e = Math.round(b.hi + 3); if (e - p >= 3) out.push({ side: "buy", entry: e, sl: e - 19, tp: e + 38 });
-  var e2 = Math.round(b.lo - 3); if (p - e2 >= 3) out.push({ side: "sell", entry: e2, sl: e2 + 19, tp: e2 - 38 });
-  r.orders = out; return r;
+  var b = r.box, out = [], skip = [], tr = trend();
+  var e = Math.round(b.hi + 3);
+  if (e - p >= 3) {
+    var rt = touches(b.hi - S.off, false);
+    if (tr.dir < 0) skip.push("🚫 Buy ملغى: الذهب هابط اليوم (" + f0(tr.d) + "$). ما نشريوش ضدّ الاتجاه.");
+    else if (rt) skip.push("🚫 Buy ملغى: " + f2(b.hi) + " مقاومة (ضربها " + rt + " مرّات وما سكّرت حتى شمعة فوقها).");
+    else out.push({ side: "buy", entry: e, sl: e - 19, tp: e + 38 });
+  }
+  var e2 = Math.round(b.lo - 3);
+  if (p - e2 >= 3) {
+    var st2 = touches(b.lo - S.off, true);
+    if (tr.dir > 0) skip.push("🚫 Sell ملغى: الذهب طالع اليوم (+" + f0(tr.d) + "$). ما نبيعوش ضدّ الاتجاه.");
+    else if (st2) skip.push("🚫 Sell ملغى: " + f2(b.lo) + " دعم (ضربها " + st2 + " مرّات وما سكّرت حتى شمعة تحتها).");
+    else out.push({ side: "sell", entry: e2, sl: e2 + 19, tp: e2 - 38 });
+  }
+  r.orders = out; r.skip = skip; return r;
 }
 
 /* ---------- phase ---------- */
@@ -313,7 +343,8 @@ function renderBox() {
       '<div class="nums"><div><span>الدخول</span><b>' + o.entry + "</b></div><div><span>SL</span><b>" + o.sl + "</b></div><div><span>TP</span><b>" + o.tp + "</b></div></div>" +
       (allow ? '<button class="btn wide ' + (buy ? "grn" : "red") + '" style="margin-top:8px" data-fill="' + o.side + '">✅ تفعّل في MT5</button>' : "") + "</div>";
   });
-  if (r.orders.length < 2) h += '<div class="muted" style="margin-top:6px">جهة وحدة برك: الجهة الأخرى قريبة برشا من السعر (أقل من 3$).</div>';
+  (r.skip || []).forEach(function (x) { h += '<div class="note warn" style="margin-top:6px">' + esc(x) + "</div>"; });
+  if (r.orders.length < 2 && !(r.skip || []).length) h += '<div class="muted" style="margin-top:6px">جهة وحدة برك: الجهة الأخرى قريبة برشا من السعر (أقل من 3$).</div>';
   if (allow) h += '<div class="muted" style="margin-top:8px">كي يتفعّل واحد، احذف الثاني في MT5 في الحين.</div>';
   $("ordBox").innerHTML = h;
 }
@@ -323,7 +354,17 @@ function renderDay() {
   d.trades.forEach(function (x, i) { h += '<div class="muted" style="margin-top:6px"><button class="btn" style="padding:2px 10px;margin-inline-end:8px" data-del="' + i + '">🗑</button>' + (x.side === "buy" ? "🟢 Buy" : "🔴 Sell") + " " + f2(x.fill) + " ← " + f2(x.exit) + ' · <b style="direction:ltr;display:inline-block;color:' + (x.result < 0 ? "var(--red)" : "var(--grn)") + '">' + (x.result >= 0 ? "+" : "") + f2(x.result) + "€</b></div>"; });
   $("dayBox").innerHTML = h;
 }
+S.form = S.form || {};
+function typing() { var a = document.activeElement; return a && a.tagName === "INPUT" && a.closest && a.closest("#tradeBox"); }
+function restoreForm() {
+  Object.keys(S.form).forEach(function (id) { var el = $(id); if (el && !el.value) el.value = S.form[id]; });
+  if (S.mSide && $("sdLbl")) $("sdLbl").textContent = S.mSide === "buy" ? "Buy" : "Sell";
+}
+document.addEventListener("input", function (ev) { var el = ev.target; if (el.id && el.closest && el.closest("#tradeBox")) { S.form[el.id] = el.value; try { sessionStorage.setItem("lite-form", JSON.stringify(S.form)); } catch (e) {} } });
+try { S.form = JSON.parse(sessionStorage.getItem("lite-form") || "{}") || {}; } catch (e) { S.form = {}; }
+function clearForm() { S.form = {}; try { sessionStorage.removeItem("lite-form"); } catch (e) {} }
 function renderTrade() {
+  if (typing()) return;
   var d = day(), o = d.open, p = px();
   if (!o) {
     var pf = px();
@@ -336,7 +377,7 @@ function renderTrade() {
       '<button class="btn pri wide" style="margin-top:8px" id="mOpen">📌 سجّل صفقة مفتوحة</button>' +
       '<label style="margin-top:14px">ولا الصفقة تسكّرت من قبل؟ اكتب سعر الخروج</label><input id="mEx" inputmode="decimal">' +
       '<button class="btn wide" style="margin-top:8px" id="mClosed">📒 سجّل صفقة مسكّرة</button><div id="mMsg"></div>';
-    return;
+    restoreForm(); return;
   }
   var buy = o.side === "buy", risk = Math.abs(o.fill - o.sl0), oneR = buy ? o.fill + risk : o.fill - risk;
   var g = p == null ? null : (buy ? p - o.fill : o.fill - p);
@@ -346,7 +387,7 @@ function renderTrade() {
   if (g != null && g >= risk && !(buy ? o.sl >= o.fill : o.sl <= o.fill)) h += '<div class="note ok">📍 وصلنا 1R! طلّع الستوب في MT5 لـ <b>' + f2(o.fill) + "</b> واضغط الزر تحت.</div>";
   h += '<label>بدّلت الستوب في MT5؟ اكتب الرقم الجديد</label><input id="slIn" inputmode="decimal" placeholder="' + f2(o.fill) + '"><button class="btn wide" style="margin-top:8px" id="slBtn">ثبّت الستوب الجديد</button><div id="slMsg"></div>';
   h += '<label>سكّرت الصفقة؟ اكتب سعر الخروج</label><input id="exIn" inputmode="decimal" placeholder="' + (p != null ? f2(p) : "") + '"><button class="btn pri wide" style="margin-top:8px" id="exBtn">✔ سكّرت الصفقة</button>';
-  $("tradeBox").innerHTML = h;
+  $("tradeBox").innerHTML = h; restoreForm();
 }
 
 /* ---------- actions ---------- */
@@ -365,7 +406,7 @@ document.addEventListener("click", function (ev) {
     var worse = o2.side === "buy" ? nv < o2.sl : nv > o2.sl;
     if (worse) { $("slMsg").innerHTML = '<div class="note bad">🛑 لا يا مدير! هذا يبعّد الستوب. رجّعو لـ ' + f2(o2.sl) + " في MT5. الستوب عمرو ما يتبعّد.</div>"; return; }
     if (o2.moves >= 3) { $("slMsg").innerHTML = '<div class="note warn">وصلنا 3 تحريكات. خلّي الستوب وين هو.</div>'; return; }
-    o2.sl = nv; o2.moves++; saveDay(); render(); return;
+    o2.sl = nv; o2.moves++; saveDay(); clearForm(); render(); return;
   }
   if (b.dataset.del != null) {
     var di = +b.dataset.del, dd0 = day(), tx = dd0.trades[di]; if (!tx) return;
@@ -385,17 +426,17 @@ document.addEventListener("click", function (ev) {
     if (!isFinite(tp)) tp = buyS ? fe + 38 : fe - 38;
     if (b.id === "mOpen") {
       dd.open = { side: S.mSide, entry: fe, fill: fe, sl: sl, sl0: sl, tp: tp, at: rome().hhmm, moves: 0 };
-      saveDay(); notify("📌 الصفقة تسجّلت. ما فماش أوامر جداد حتى تتسكّر.", "trade"); render(); return;
+      saveDay(); clearForm(); notify("📌 الصفقة تسجّلت. ما فماش أوامر جداد حتى تتسكّر.", "trade"); render(); return;
     }
     if (!isFinite(ex)) { $("mMsg").innerHTML = '<div class="note bad">اكتب سعر الخروج.</div>'; return; }
     var rs = Math.round((buyS ? ex - fe : fe - ex) * EUR * 100) / 100;
-    dd.trades.push({ side: S.mSide, fill: fe, exit: ex, result: rs, at: "", out: rome().hhmm }); saveDay();
+    dd.trades.push({ side: S.mSide, fill: fe, exit: ex, result: rs, at: "", out: rome().hhmm }); saveDay(); clearForm();
     notify("📒 تسجّلت: " + (rs >= 0 ? "+" : "") + f2(rs) + "€. المستطيل الجديد يتحسب من توّا.", ""); render(); return;
   }
   if (b.id === "exBtn") {
     var d3 = day(), o3 = d3.open, ex = parseFloat(String($("exIn").value).replace(",", ".")); if (!o3 || !isFinite(ex)) return;
     var res = (o3.side === "buy" ? ex - o3.fill : o3.fill - ex) * EUR;
-    d3.trades.push({ side: o3.side, fill: o3.fill, exit: ex, result: Math.round(res * 100) / 100, at: o3.at, out: rome().hhmm }); d3.open = null; saveDay();
+    d3.trades.push({ side: o3.side, fill: o3.fill, exit: ex, result: Math.round(res * 100) / 100, at: o3.at, out: rome().hhmm }); d3.open = null; saveDay(); clearForm();
     notify(res >= 0 ? "📒 تسجّلت: +" + f2(res) + "€. يعطيك الصحة!" : "📒 تسجّلت: " + f2(res) + "€. القاعدة: نسكّرو النهار ونرتاحو.", ""); render(); return;
   }
   if (b.id === "keySave") { S.key = $("keyIn").value.trim(); sv("lite-key", S.key); $("keyMsg").textContent = S.key ? "✓ تحفظ" : "تفسخ"; refresh(true); return; }
@@ -413,11 +454,16 @@ document.addEventListener("click", function (ev) {
 /* ---------- alerts ---------- */
 var AC = null;
 function beep() { try { var A = window.AudioContext || window.webkitAudioContext; if (!A) return; AC = AC || new A(); var o = AC.createOscillator(), g = AC.createGain(); o.frequency.value = 880; o.connect(g); g.connect(AC.destination); g.gain.setValueAtTime(0.25, AC.currentTime); g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime + 0.9); o.start(); o.stop(AC.currentTime + 0.9); } catch (e) {} }
+var pendingToast = null, toastTimer = null;
+document.addEventListener("focusout", function () { setTimeout(function () { if (pendingToast && !typing()) { var q = pendingToast; pendingToast = null; notify(q[0], q[1]); } }, 600); });
 function notify(txt, go) {
+  if (typing()) { pendingToast = [txt, go]; try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} return; }
   var old = $("toast"); if (old) old.remove();
   var el = document.createElement("div"); el.id = "toast"; el.className = "toast"; el.setAttribute("role", "alert");
   el.innerHTML = "<div>" + esc(txt) + '</div><div class="row">' + (go ? '<button class="btn pri" data-go="' + go + '">افتح</button>' : "") + '<button class="btn" data-x="1">باهي</button></div>';
   document.body.appendChild(el);
+  el.addEventListener("click", function (e) { if (!e.target.closest("button")) el.remove(); });
+  clearTimeout(toastTimer); toastTimer = setTimeout(function () { if (el.parentNode) el.remove(); }, 8000);
   try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
   beep();
   try { if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) navigator.serviceWorker.ready.then(function (r) { r.showNotification("Sabaek", { body: txt, icon: "icon-192.png", badge: "icon-192.png" }); }); } catch (e) {}
