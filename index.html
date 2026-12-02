@@ -214,7 +214,12 @@ function mt5(v) { return v + S.off; }
 function px() { return S.price != null && Date.now() - S.priceAt < 5 * 60000 ? mt5(S.price) : null; }
 
 /* ---------- the box (same rule as Sabaek) ---------- */
-function closed() { var m = rome().mins; return S.candles.filter(function (c) { return c.m + 15 <= m; }); }
+function hmToM(t) { var a = String(t || "").split(":"); return (+a[0]) * 60 + (+a[1] || 0); }
+function closed() {
+  var m = rome().mins, d = day(), after = -1;
+  d.trades.forEach(function (x) { after = Math.max(after, hmToM(x.out)); });
+  return S.candles.filter(function (c) { return c.m + 15 <= m && c.m >= after; });
+}
 function mkBox(list, name) {
   if (list.length < 4) return null;
   var hi = -1e9, lo = 1e9; list.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
@@ -224,7 +229,7 @@ function findBox() {
   var p = px(), C = closed(); if (p == null || !C.length) return { box: null, why: "nodata" };
   var night = C.filter(function (c) { return c.m >= 60 && c.m < 9 * 60; });
   var nb = mkBox(night, "مستطيل الليل");
-  if (nb && nb.w >= 8 && nb.w <= 30 && p <= nb.hi + 1 && p >= nb.lo - 1) return { box: nb };
+  if (!day().trades.length && nb && nb.w >= 8 && nb.w <= 30 && p <= nb.hi + 1 && p >= nb.lo - 1) return { box: nb };
   var last4 = mkBox(C.slice(-4), "");
   if (!last4) return { box: null, why: "short" };
   if (last4.w > 30) return { box: null, why: "wild", w: last4.w };
@@ -320,7 +325,19 @@ function renderDay() {
 }
 function renderTrade() {
   var d = day(), o = d.open, p = px();
-  if (!o) { $("tradeBox").innerHTML = '<div class="muted">ما فماش صفقة مفتوحة. كي يتفعّل أمر، اضغط «✅ تفعّل في MT5» في الرئيسية.</div>'; return; }
+  if (!o) {
+    var pf = px();
+    $("tradeBox").innerHTML = '<div class="muted">ما فماش صفقة مفتوحة.</div>' +
+      '<div class="note warn" style="margin-top:8px">عندك صفقة في MT5 والتطبيق ما يعرفهاش؟ سجّلها هوني باش ما يعطيكش أوامر جداد.</div>' +
+      '<div class="row" style="margin-top:8px"><button class="btn grn" data-side="buy" id="sdB">🟢 Buy</button><button class="btn red" data-side="sell" id="sdS">🔴 Sell</button><span class="muted" id="sdLbl">اختار الجهة</span></div>' +
+      '<label>سعر الدخول</label><input id="mIn" inputmode="decimal" placeholder="' + (pf != null ? f2(pf) : "") + '">' +
+      '<label>الستوب (SL)</label><input id="mSl" inputmode="decimal">' +
+      '<label>الهدف (TP)</label><input id="mTp" inputmode="decimal">' +
+      '<button class="btn pri wide" style="margin-top:8px" id="mOpen">📌 سجّل صفقة مفتوحة</button>' +
+      '<label style="margin-top:14px">ولا الصفقة تسكّرت من قبل؟ اكتب سعر الخروج</label><input id="mEx" inputmode="decimal">' +
+      '<button class="btn wide" style="margin-top:8px" id="mClosed">📒 سجّل صفقة مسكّرة</button><div id="mMsg"></div>';
+    return;
+  }
   var buy = o.side === "buy", risk = Math.abs(o.fill - o.sl0), oneR = buy ? o.fill + risk : o.fill - risk;
   var g = p == null ? null : (buy ? p - o.fill : o.fill - p);
   var h = '<div class="row" style="justify-content:space-between"><b style="font-size:18px;color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy" : "🔴 Sell") + " 0.01 · " + f2(o.fill) + "</b><span class=\"muted\">" + esc(o.at) + "</span></div>";
@@ -349,6 +366,23 @@ document.addEventListener("click", function (ev) {
     if (worse) { $("slMsg").innerHTML = '<div class="note bad">🛑 لا يا مدير! هذا يبعّد الستوب. رجّعو لـ ' + f2(o2.sl) + " في MT5. الستوب عمرو ما يتبعّد.</div>"; return; }
     if (o2.moves >= 3) { $("slMsg").innerHTML = '<div class="note warn">وصلنا 3 تحريكات. خلّي الستوب وين هو.</div>'; return; }
     o2.sl = nv; o2.moves++; saveDay(); render(); return;
+  }
+  if (b.dataset.side) { S.mSide = b.dataset.side; $("sdLbl").textContent = S.mSide === "buy" ? "Buy" : "Sell"; return; }
+  if (b.id === "mOpen" || b.id === "mClosed") {
+    var num = function (id) { return parseFloat(String($(id).value).replace(",", ".")); };
+    var fe = num("mIn"), sl = num("mSl"), tp = num("mTp"), ex = num("mEx");
+    if (!S.mSide || !isFinite(fe)) { $("mMsg").innerHTML = '<div class="note bad">اختار Buy ولا Sell واكتب سعر الدخول.</div>'; return; }
+    var dd = day(), buyS = S.mSide === "buy";
+    if (!isFinite(sl)) sl = buyS ? fe - 19 : fe + 19;
+    if (!isFinite(tp)) tp = buyS ? fe + 38 : fe - 38;
+    if (b.id === "mOpen") {
+      dd.open = { side: S.mSide, entry: fe, fill: fe, sl: sl, sl0: sl, tp: tp, at: rome().hhmm, moves: 0 };
+      saveDay(); notify("📌 الصفقة تسجّلت. ما فماش أوامر جداد حتى تتسكّر.", "trade"); render(); return;
+    }
+    if (!isFinite(ex)) { $("mMsg").innerHTML = '<div class="note bad">اكتب سعر الخروج.</div>'; return; }
+    var rs = Math.round((buyS ? ex - fe : fe - ex) * EUR * 100) / 100;
+    dd.trades.push({ side: S.mSide, fill: fe, exit: ex, result: rs, at: "", out: rome().hhmm }); saveDay();
+    notify("📒 تسجّلت: " + (rs >= 0 ? "+" : "") + f2(rs) + "€. المستطيل الجديد يتحسب من توّا.", ""); render(); return;
   }
   if (b.id === "exBtn") {
     var d3 = day(), o3 = d3.open, ex = parseFloat(String($("exIn").value).replace(",", ".")); if (!o3 || !isFinite(ex)) return;
