@@ -354,13 +354,19 @@ function renderDay() {
   d.trades.forEach(function (x, i) { h += '<div class="muted" style="margin-top:6px"><button class="btn" style="padding:2px 10px;margin-inline-end:8px" data-del="' + i + '">🗑</button>' + (x.side === "buy" ? "🟢 Buy" : "🔴 Sell") + " " + f2(x.fill) + " ← " + f2(x.exit) + ' · <b style="direction:ltr;display:inline-block;color:' + (x.result < 0 ? "var(--red)" : "var(--grn)") + '">' + (x.result >= 0 ? "+" : "") + f2(x.result) + "€</b></div>"; });
   $("dayBox").innerHTML = h;
 }
+function cleanNum(v) {
+  v = String(v == null ? "" : v).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); }).replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); }).replace(/[\u066B\u060C,]/g, ".");
+  var m = v.match(/\d+(\.\d*)?/); return m ? m[0] : "";
+}
+function numOf(v) { return parseFloat(cleanNum(v)); }
 S.form = S.form || {};
 function typing() { var a = document.activeElement; return a && a.tagName === "INPUT" && a.closest && a.closest("#tradeBox"); }
 function restoreForm() {
   Object.keys(S.form).forEach(function (id) { var el = $(id); if (el && !el.value) el.value = S.form[id]; });
   if (S.mSide && $("sdLbl")) $("sdLbl").textContent = S.mSide === "buy" ? "Buy" : "Sell";
 }
-document.addEventListener("input", function (ev) { var el = ev.target; if (el.id && el.closest && el.closest("#tradeBox")) { S.form[el.id] = el.value; try { sessionStorage.setItem("lite-form", JSON.stringify(S.form)); } catch (e) {} } });
+document.addEventListener("input", function (ev) { var el = ev.target;
+  if (el.tagName === "INPUT" && el.getAttribute("inputmode") === "decimal") { var cv = cleanNum(el.value); if (cv !== el.value) el.value = cv; } if (el.id && el.closest && el.closest("#tradeBox")) { S.form[el.id] = el.value; try { sessionStorage.setItem("lite-form", JSON.stringify(S.form)); } catch (e) {} } });
 try { S.form = JSON.parse(sessionStorage.getItem("lite-form") || "{}") || {}; } catch (e) { S.form = {}; }
 function clearForm() { S.form = {}; try { sessionStorage.removeItem("lite-form"); } catch (e) {} }
 function renderTrade() {
@@ -397,12 +403,12 @@ document.addEventListener("click", function (ev) {
   if (b.dataset.fill) {
     var r = plan(), o = (r.orders || []).filter(function (x) { return x.side === b.dataset.fill; })[0]; if (!o) return;
     var v = prompt("سعر الدخول الحقيقي من MT5 (تداول ← مراكز):", String(o.entry)); if (v == null) return;
-    var fill = parseFloat(String(v).replace(",", ".")); if (!isFinite(fill)) return;
+    var fill = numOf(v); if (!isFinite(fill)) return;
     var d = day(); d.open = { side: o.side, entry: o.entry, fill: fill, sl: o.sl, sl0: o.sl, tp: o.tp, at: rome().hhmm, moves: 0 }; saveDay();
     notify("✅ الصفقة تسجّلت. احذف الأمر الثاني في MT5 توّا!", "trade"); render(); return;
   }
   if (b.id === "slBtn") {
-    var d2 = day(), o2 = d2.open, nv = parseFloat(String($("slIn").value).replace(",", ".")); if (!o2 || !isFinite(nv)) return;
+    var d2 = day(), o2 = d2.open, nv = numOf($("slIn").value); if (!o2 || !isFinite(nv)) return;
     var worse = o2.side === "buy" ? nv < o2.sl : nv > o2.sl;
     if (worse) { $("slMsg").innerHTML = '<div class="note bad">🛑 لا يا مدير! هذا يبعّد الستوب. رجّعو لـ ' + f2(o2.sl) + " في MT5. الستوب عمرو ما يتبعّد.</div>"; return; }
     if (o2.moves >= 3) { $("slMsg").innerHTML = '<div class="note warn">وصلنا 3 تحريكات. خلّي الستوب وين هو.</div>'; return; }
@@ -415,7 +421,7 @@ document.addEventListener("click", function (ev) {
   }
   if (b.dataset.side) { S.mSide = b.dataset.side; $("sdLbl").textContent = S.mSide === "buy" ? "Buy" : "Sell"; return; }
   if (b.id === "mOpen" || b.id === "mClosed") {
-    var num = function (id) { return parseFloat(String($(id).value).replace(",", ".")); };
+    var num = function (id) { return numOf($(id).value); };
     var fe = num("mIn"), sl = num("mSl"), tp = num("mTp"), ex = num("mEx");
     if (!S.mSide || !isFinite(fe)) { $("mMsg").innerHTML = '<div class="note bad">اختار Buy ولا Sell واكتب سعر الدخول.</div>'; return; }
     var pc = px();
@@ -434,14 +440,14 @@ document.addEventListener("click", function (ev) {
     notify("📒 تسجّلت: " + (rs >= 0 ? "+" : "") + f2(rs) + "€. المستطيل الجديد يتحسب من توّا.", ""); render(); return;
   }
   if (b.id === "exBtn") {
-    var d3 = day(), o3 = d3.open, ex = parseFloat(String($("exIn").value).replace(",", ".")); if (!o3 || !isFinite(ex)) return;
+    var d3 = day(), o3 = d3.open, ex = numOf($("exIn").value); if (!o3 || !isFinite(ex)) return;
     var res = (o3.side === "buy" ? ex - o3.fill : o3.fill - ex) * EUR;
     d3.trades.push({ side: o3.side, fill: o3.fill, exit: ex, result: Math.round(res * 100) / 100, at: o3.at, out: rome().hhmm }); d3.open = null; saveDay(); clearForm();
     notify(res >= 0 ? "📒 تسجّلت: +" + f2(res) + "€. يعطيك الصحة!" : "📒 تسجّلت: " + f2(res) + "€. القاعدة: نسكّرو النهار ونرتاحو.", ""); render(); return;
   }
   if (b.id === "keySave") { S.key = $("keyIn").value.trim(); sv("lite-key", S.key); $("keyMsg").textContent = S.key ? "✓ تحفظ" : "تفسخ"; refresh(true); return; }
   if (b.id === "calSave") {
-    var c = parseFloat(String($("calIn").value).replace(",", "."));
+    var c = numOf($("calIn").value);
     if (!isFinite(c) || S.price == null) { $("calMsg").textContent = "اكتب السعر، واستنى السعر العالمي يجي."; return; }
     S.off = Math.round((c - S.price) * 100) / 100; sv("lite-off", S.off); $("calMsg").textContent = "✓ تضبط"; render(); return;
   }
