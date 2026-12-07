@@ -258,6 +258,25 @@ function touches(lvl, isLow) {
   });
   return n >= 2 && !broke ? n : 0;
 }
+/* how long until a box can be ready */
+function boxEta(r) {
+  if (!r || r.why === "nodata" || !S.candles.length) return null;
+  var m = rome().mins, C = closed(), next = Math.floor(m / 15) * 15 + 15, left = next - m;
+  var k = 0, hi = -1e9, lo = 1e9;
+  for (var i = C.length - 1; i >= 0; i--) { var h2 = Math.max(hi, C[i].h), l2 = Math.min(lo, C[i].l); if (h2 - l2 > 30) break; hi = h2; lo = l2; k++; }
+  var need, at, t;
+  if (r.why === "out") { at = next; t = "نشوفو من جديد كي تتسكّر الشمعة على " + hm(at) + " (بعد " + left + " دقيقة)."; }
+  else if (r.why === "narrow") { return { t: "السوق ضيّق برشا: الصندوق يجي كي يتحرّك شوية (أكثر من 8$). ما نجمش نقول الوقت بالضبط." }; }
+  else {
+    need = Math.max(1, 4 - k); at = next + (need - 1) * 15;
+    t = "الصندوق بكري يجي على " + hm(at) + " (بعد " + (at - m) + " دقيقة)، كان السوق يقعد هادئ (أقل من 30$). مازال " + need + " شمعات.";
+    if (r.why === "wild") t += " توّا السوق يجري، ينجم يتأخّر.";
+  }
+  var late = at > 19 * 60 + 45;
+  if (late) t = "الصندوق ما يلحقش قبل 20:00. نشوفو غدوة إن شاء الله.";
+  if (m < 10 * 60 && at < 10 * 60) t += " (الأوامر تتحطّ من 10:00)";
+  return { t: t, late: late };
+}
 function plan() {
   var r = findBox(), p = px(); if (!r.box) return r;
   var b = r.box, out = [], skip = [], tr = trend();
@@ -330,7 +349,9 @@ function renderBox() {
   var r = plan(), b = r.box, st = dayStatus(), m = rome().mins, d = day();
   if (!b) {
     var why = { nodata: "نستناو السعر والشمعات.", short: "مازال ما فماش ساعة شمعات اليوم.", wild: "آخر ساعة السوق يجري (" + f0(r.w) + "$ أعرض من 30$). نستناو يهدى.", narrow: "آخر ساعة ضيّق برشا (" + f0(r.w) + "$ أقل من 8$). نستناو.", out: "السعر خرج من " + (r.b ? r.b.n : "المستطيل") + " بلا أمر. نستناو مستطيل جديد." }[r.why] || "";
-    $("boxBox").innerHTML = '<div class="muted">⏳ ما فماش مستطيل جاهز. ' + esc(why) + "</div>";
+    var et = boxEta(r), eh = "";
+    if (et) eh = '<div class="note ' + (et.late ? "warn" : "ok") + '" style="margin-top:8px">⏱ ' + esc(et.t) + "</div>";
+    $("boxBox").innerHTML = '<div class="muted">⏳ ما فماش مستطيل جاهز. ' + esc(why) + "</div>" + eh;
     $("ordBox").innerHTML = '<div class="muted">ما فماش أوامر توّا.</div>'; return;
   }
   $("boxBox").innerHTML = '<div class="grid2"><div class="kv"><span>القمّة</span><b>' + f2(b.hi) + '</b></div><div class="kv"><span>القاع</span><b>' + f2(b.lo) + '</b></div><div class="kv"><span>العرض</span><b>' + f2(b.w) + '$</b></div><div class="kv"><span>المدّة</span><b>' + hm(b.from) + "–" + hm(b.to) + "</b></div></div><div class=\"muted\" style=\"margin-top:6px\">✅ " + esc(b.n) + " جاهز.</div>";
