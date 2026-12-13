@@ -577,7 +577,7 @@ function check() {
 
 /* ---------- simulator (same rules as plan(), replayed day by day) ---------- */
 /* opts: {trend:"day"|"2h"|"1h"|"off", sr:true|false, gap:3|6, be:true|false} */
-function simDay(C, o) {
+function simDay(C, o, P) {
   /* C: one day's 15m candles (Rome time), sorted, c.m = start minute */
   var trades = [], open = null, pend = [], after = 0, stopped = false;
   function closedAt(T) { return C.filter(function (c) { return c.m + 15 <= T; }); }
@@ -602,20 +602,27 @@ function simDay(C, o) {
   }
   function touches(T, lvl, isLow) {
     if (!o.sr) return 0;
-    var cl = closedAt(T).filter(function (c) { return c.m >= T - 240; }), n = 0, prev = false, broke = false;
+    var win = o.sr3 ? 360 : 240, need = o.sr3 ? 3 : 2;
+    var cl = closedAt(T).filter(function (c) { return c.m >= T - win; }), n = 0, prev = false, broke = false;
     cl.forEach(function (c) { var t = isLow ? c.l <= lvl + 2.5 : c.h >= lvl - 2.5; if (t && !prev) n++; prev = t; if (isLow ? c.c < lvl - 1 : c.c > lvl + 1) broke = true; });
-    return n >= 2 && !broke ? n : 0;
+    return n >= need && !broke ? n : 0;
   }
+  function atrAt(T) { var cl = closedAt(T).slice(-14); if (cl.length < 5) return 8; var s = 0; cl.forEach(function (c, i) { var pc = i ? cl[i - 1].c : c.o; s += Math.max(c.h - c.l, Math.abs(c.h - pc), Math.abs(c.l - pc)); }); return s / cl.length; }
+  var yH = null, yL = null; if (P && P.length) { yH = Math.max.apply(null, P.map(function (c) { return c.h; })); yL = Math.min.apply(null, P.map(function (c) { return c.l; })); }
+  function lvlAhead(side, e) { var L = []; if (yH != null) { L.push(yH, yL); } var b = Math.floor(e / 50) * 50; L.push(b, b + 50);
+    return L.some(function (v) { var d = side > 0 ? v - e : e - v; return d > -1 && d <= 10; }); }
   function plan(T) {
     var cl = closedAt(T); if (!cl.length) return [];
     var p = cl[cl.length - 1].c, b = box(T, p); if (!b) return [];
     var out = [], tr = trendDir(T), e = Math.round(b.hi + o.gap), e2 = Math.round(b.lo - o.gap);
-    if (e - p >= 3 && tr >= 0 && !touches(T, b.hi, false)) out.push({ side: 1, entry: e, sl: e - 19, tp: e + 38, at: T });
-    if (p - e2 >= 3 && tr <= 0 && !touches(T, b.lo, true)) out.push({ side: -1, entry: e2, sl: e2 + 19, tp: e2 - 38, at: T });
+    var R = o.atr ? Math.max(10, Math.min(35, Math.round(o.atr * atrAt(T)))) : 19;
+    if (o.one && tr === 0) return [];
+    if (e - p >= 3 && tr >= 0 && !touches(T, b.hi, false) && !(o.lvl && lvlAhead(1, e))) out.push({ side: 1, entry: e, sl: e - R, tp: e + 2 * R, at: T, R: R });
+    if (p - e2 >= 3 && tr <= 0 && !touches(T, b.lo, true) && !(o.lvl && lvlAhead(-1, e2))) out.push({ side: -1, entry: e2, sl: e2 + R, tp: e2 - 2 * R, at: T, R: R });
     return out;
   }
   function finish(x, px, T, why) {
-    x.exit = px; x.out = T; x.why = why; x.usd = (px - x.entry) * x.side; trades.push(x); open = null; after = T;
+    x.exit = px; x.out = T; x.why = why; x.usd = (px - x.entry) * x.side * 19 / (x.R || 19); trades.push(x); open = null; after = T;
     var loss = trades.some(function (t) { return t.usd < -0.5; }), sum = trades.reduce(function (a, t) { return a + t.usd; }, 0);
     if (loss || trades.length >= 4 || sum * EUR <= -30) stopped = true;
   }
@@ -628,12 +635,12 @@ function simDay(C, o) {
       var hit = pend.filter(function (x) { return x.side > 0 ? c.h >= x.entry : c.l <= x.entry; });
       if (hit.length) {
         var x = hit.length > 1 ? (Math.abs(c.o - hit[0].entry) < Math.abs(c.o - hit[1].entry) ? hit[0] : hit[1]) : hit[0];
-        open = { side: x.side, entry: x.side > 0 ? Math.max(x.entry, c.o) : Math.min(x.entry, c.o), sl: x.sl, sl0: x.sl, tp: x.tp, inT: T, be: false };
+        open = { side: x.side, entry: x.side > 0 ? Math.max(x.entry, c.o) : Math.min(x.entry, c.o), sl: x.sl, sl0: x.sl, tp: x.tp, inT: T, be: false, R: x.R || 19 };
         open.entry = Math.round(open.entry * 100) / 100; pend = [];
         /* same candle: stop first (careful), then target */
         if (open.side > 0 ? c.l <= open.sl : c.h >= open.sl) { finish(open, open.sl, T + 15, "SL"); continue; }
         if (open.side > 0 ? c.h >= open.tp : c.l <= open.tp) { finish(open, open.tp, T + 15, "TP"); continue; }
-        if (o.be && (open.side > 0 ? c.h >= open.entry + 19 : c.l <= open.entry - 19)) open.be = true;
+        if (o.be && (open.side > 0 ? c.h >= open.entry + open.R : c.l <= open.entry - open.R)) open.be = true;
         continue;
       }
     }
@@ -642,7 +649,7 @@ function simDay(C, o) {
       if (T >= 21 * 60 + 45) { finish(open, c.o, T, "21:45"); continue; }
       if (open.side > 0 ? c.l <= open.sl : c.h >= open.sl) { finish(open, open.sl, T + 15, open.be ? "BE" : "SL"); continue; }
       if (open.side > 0 ? c.h >= open.tp : c.l <= open.tp) { finish(open, open.tp, T + 15, "TP"); continue; }
-      if (o.be && !open.be && (open.side > 0 ? c.h >= open.entry + 19 : c.l <= open.entry - 19)) open.be = true;
+      if (o.be && !open.be && (open.side > 0 ? c.h >= open.entry + open.R : c.l <= open.entry - open.R)) open.be = true;
     }
   }
   if (open) { var lc = C[C.length - 1]; finish(open, lc.c, lc.m + 15, "end"); }
@@ -655,7 +662,9 @@ function simRun(all, o, days) {
   var res = { days: [], n: 0, w: 0, l: 0, be: 0, usd: 0, eur: 0, gw: 0, gl: 0, dd: 0, peak: 0, curve: [], best: 0, worst: 0 };
   var eq = 0;
   ds.forEach(function (d) {
-    var tr = simDay(by[d], o), usd = 0;
+    var all2 = Object.keys(by).sort(), k = all2.indexOf(d), P = null;
+    for (var q = k - 1; q >= 0; q--) { var wq = new Date(all2[q] + "T12:00:00Z").getUTCDay(); if (wq >= 1 && wq <= 5) { P = by[all2[q]]; break; } }
+    var tr = simDay(by[d], o, P), usd = 0;
     tr.forEach(function (t) {
       var e = t.usd * EUR - 0.06; t.eur = e; usd += t.usd; res.n++; eq += e;
       if (t.usd > 0.5) { res.w++; res.gw += e; } else if (t.usd < -0.5) { res.l++; res.gl -= e; } else res.be++;
@@ -682,7 +691,7 @@ function histLoad(force) {
   });
 }
 function histCandles() { return HIST.rows.map(function (r) { return { d: r[0], m: r[1], o: r[2], h: r[3], l: r[4], c: r[5] }; }); }
-function simOpts() { return { trend: $("sTrend").value, sr: $("sSr").value === "1", gap: +$("sGap").value, be: $("sBe").value === "1" }; }
+function simOpts() { return { trend: $("sTrend").value, sr: $("sSr").value === "1", gap: +$("sGap").value, be: $("sBe").value === "1", one: false, sr3: false, lvl: false, atr: 0 }; }
 function eu(v) { return '<b class="' + (v > 0.005 ? "up" : v < -0.005 ? "dn" : "") + '" style="direction:ltr;display:inline-block">' + (v > 0 ? "+" : v < 0 ? "−" : "") + f2(Math.abs(v)) + "€</b>"; }
 function simChart(curve) {
   if (curve.length < 2) return "";
@@ -718,9 +727,11 @@ function simCompare() {
   var C = histCandles(), n = +$("sDays").value, base = simOpts();
   var V = [
     ["القاعدة توّا", {}], ["الاتجاه: آخر ساعتين", { trend: "2h" }], ["الاتجاه: آخر ساعة", { trend: "1h" }], ["بلا فلتر اتجاه", { trend: "off" }],
-    ["بلا فلتر دعم", { sr: false }], ["الأمر بعيد 6$", { gap: 6 }], ["الـ SL ما يتحرّكش", { be: false }]
+    ["بلا فلتر دعم", { sr: false }], ["الأمر بعيد 6$", { gap: 6 }], ["الـ SL ما يتحرّكش", { be: false }],
+    ["أمر واحد برك (اتجاه واضح)", { one: true }], ["دعم قوي (3 لمسات · 6 سوايع)", { sr3: true }],
+    ["ما ندخلوش قدّام مستوى كبير", { lvl: true }], ["SL على قدّ السوق (ATR×1.5)", { atr: 1.5 }], ["SL على قدّ السوق (ATR×2)", { atr: 2 }]
   ];
-  var cur = { trend: "day", sr: true, gap: 3, be: true };
+  var cur = { trend: "day", sr: true, gap: 3, be: true, one: false, sr3: false, lvl: false, atr: 0 };
   var h = '<div class="card"><h2>⚖️ المقارنة · ' + (n || "كل") + ' النهارات</h2><table class="simt"><tr><th>النسخة</th><th>صفقات</th><th>ربح%</th><th>PF</th><th>الصافي</th></tr>';
   var best = null;
   V.forEach(function (v) {
@@ -729,7 +740,7 @@ function simCompare() {
     h += "<tr><td style=\"text-align:right\">" + v[0] + "</td><td>" + R.n + "</td><td>" + Math.round(R.wr * 100) + "</td><td>" + (R.pf == null ? "—" : f2(R.pf)) + "</td><td>" + eu(R.eur) + "</td></tr>";
   });
   h += "</table>";
-  h += '<div class="note ok" style="margin-top:8px">الأحسن في هالنهارات: <b>' + esc(best.n) + "</b>. ردّ بالك: نسخة تربح في فترة قصيرة موش ضمان. نبدّلو القاعدة كان كي الفرق كبير ويتعاود في فترات أخرى.</div></div>";
+  h += '<div class="muted" style="margin-top:6px">نسخ الـ ATR محسوبة بنفس المخاطرة (≈17€ في الصفقة): اللوت يصغر كي الـ SL يكبر.</div><div class="note ok" style="margin-top:8px">الأحسن في هالنهارات: <b>' + esc(best.n) + "</b>. ردّ بالك: نسخة تربح في فترة قصيرة موش ضمان. نبدّلو القاعدة كان كي الفرق كبير ويتعاود في فترات أخرى.</div></div>";
   $("simOut").innerHTML = h;
 }
 function simGo(cmp) {
