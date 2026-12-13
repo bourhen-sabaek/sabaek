@@ -229,14 +229,14 @@ function loadPrice() {
   }).catch(function (e) { S.err = e.message; render(); });
 }
 function loadCandles() {
-  return td("time_series?symbol=XAU/USD&interval=15min&outputsize=200&timezone=Europe/Rome&order=ASC").then(function (j) {
+  return td("time_series?symbol=XAU/USD&interval=15min&outputsize=400&timezone=Europe/Rome&order=ASC").then(function (j) {
     var t = rome();
     var all = (j.values || []).map(function (v) {
       var dt = v.datetime, hh = +dt.slice(11, 13), mm = +dt.slice(14, 16);
       return { d: dt.slice(0, 10), m: hh * 60 + mm, o: +v.open, h: +v.high, l: +v.low, c: +v.close };
     });
     S.candles = all.filter(function (c) { return c.d === t.iso; });
-    var pd = all.filter(function (c) { return c.d < t.iso; }).map(function (c) { return c.d; }).pop();
+    var pd = all.filter(function (c) { var w = new Date(c.d + "T12:00:00Z").getUTCDay(); return c.d < t.iso && w >= 1 && w <= 5; }).map(function (c) { return c.d; }).pop();
     S.prev = pd ? all.filter(function (c) { return c.d === pd; }) : [];
     S.candAt = Date.now(); S.err = ""; render(); check();
   }).catch(function (e) { S.err = e.message; render(); });
