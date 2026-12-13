@@ -73,6 +73,10 @@ svg text{font-family:inherit}
 .pl.up{color:var(--grn)}.pl.dn{color:var(--red)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px}
+select{font:inherit;background:#0d0f15;color:var(--tx);border:1px solid var(--line);border-radius:12px;padding:9px 10px;width:100%}
+.simt{width:100%;border-collapse:collapse;font-size:13px}.simt th,.simt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}.simt th{color:var(--mut);font-weight:600}
+details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}
+.up{color:var(--grn)}.dn{color:var(--red)}
 </style>
 </head>
 <body>
@@ -95,6 +99,23 @@ svg text{font-family:inherit}
 <!-- TRADE -->
 <section class="view" id="v-trade">
   <div class="card"><h2>💼 الصفقة</h2><div id="tradeBox"></div></div>
+</section>
+
+<!-- SIM -->
+<section class="view" id="v-sim">
+  <div class="card"><h2>🔁 المحاكي</h2>
+    <div class="muted">يعاود قواعد Sabaek على النهارات اللي فاتت (شمعات 15 دقيقة)، ويقلّك كان خدمنا بيها بالضبط قدّاش كنّا ربحنا. ما يحسبش الأخبار والسبريد: النتيجة تقريبية.</div>
+    <div class="grid2" style="margin-top:8px">
+      <div><label>النهارات</label><select id="sDays"><option value="20">آخر 20 نهار</option><option value="40">آخر 40 نهار</option><option value="0" selected>الكل</option></select></div>
+      <div><label>فلتر الاتجاه</label><select id="sTrend"><option value="day" selected>النهار الكل (توّا)</option><option value="2h">آخر ساعتين</option><option value="1h">آخر ساعة</option><option value="off">بلا فلتر</option></select></div>
+      <div><label>فلتر الدعم/المقاومة</label><select id="sSr"><option value="1" selected>إيه (توّا)</option><option value="0">لا</option></select></div>
+      <div><label>بعد الأمر على الصندوق</label><select id="sGap"><option value="3" selected>3$ (توّا)</option><option value="6">6$</option></select></div>
+      <div><label>SL للدخول في 1R</label><select id="sBe"><option value="1" selected>إيه (توّا)</option><option value="0">لا</option></select></div>
+    </div>
+    <div class="row" style="margin-top:10px"><button class="btn pri" id="simRun" style="flex:1">▶️ شغّل</button><button class="btn" id="simCmp" style="flex:1">⚖️ قارن</button></div>
+    <div class="muted" id="simMsg" style="margin-top:6px"></div>
+  </div>
+  <div id="simOut"></div>
 </section>
 
 <!-- RULES -->
@@ -124,6 +145,7 @@ svg text{font-family:inherit}
 <nav>
   <button class="on" data-v="home"><i>🏠</i>الرئيسية</button>
   <button data-v="trade"><i>💼</i>الصفقة</button>
+  <button data-v="sim"><i>🔁</i>المحاكي</button>
   <button data-v="rules"><i>📜</i>القواعد</button>
   <button data-v="set"><i>⚙️</i>الإعدادات</button>
 </nav>
@@ -275,7 +297,8 @@ function boxEta(r) {
   var late = at > 19 * 60 + 45;
   if (late) t = "الصندوق ما يلحقش قبل 20:00. نشوفو غدوة إن شاء الله.";
   if (m < 10 * 60 && at < 10 * 60) t += " (الأوامر تتحطّ من 10:00)";
-  return { t: t, late: late };
+  if (at - m < 12) at = null;
+  return { t: t, late: late, at: at };
 }
 function plan() {
   var r = findBox(), p = px(); if (!r.box) return r;
@@ -514,6 +537,174 @@ function check() {
   if (m >= 20 * 60 && m < 20 * 60 + 30 && !d.open) once("cancel", "✖ 20:00: احذف الأوامر اللي ما تفعّلتش في MT5.", "");
   if (m >= 21 * 60 + 45 && m < 22 * 60 + 30 && d.open) once("close", "⏰ سكّر الصفقة قبل 21:55.", "trade");
 }
+
+/* ---------- simulator (same rules as plan(), replayed day by day) ---------- */
+/* opts: {trend:"day"|"2h"|"1h"|"off", sr:true|false, gap:3|6, be:true|false} */
+function simDay(C, o) {
+  /* C: one day's 15m candles (Rome time), sorted, c.m = start minute */
+  var trades = [], open = null, pend = [], after = 0, stopped = false;
+  function closedAt(T) { return C.filter(function (c) { return c.m + 15 <= T; }); }
+  function box(T, p) {
+    var cl = closedAt(T), cs = cl.filter(function (c) { return c.m >= after; });
+    if (!cs.length) return null;
+    function mk(list) { if (list.length < 4) return null; var hi = -1e9, lo = 1e9; list.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); }); return { hi: hi, lo: lo, w: hi - lo }; }
+    var nb = mk(cs.filter(function (c) { return c.m >= 60 && c.m < 540; }));
+    if (!trades.length && nb && nb.w >= 8 && nb.w <= 30 && p <= nb.hi + 1 && p >= nb.lo - 1) return nb;
+    var b = mk(cs.slice(-4)); if (!b || b.w > 30 || b.w < 8) return null;
+    for (var j = cs.length - 5; j >= 0; j--) { var b2 = mk(cs.slice(j)); if (b2.w > 30) break; b = b2; }
+    if (p > b.hi + 1 || p < b.lo - 1) return null;
+    return b;
+  }
+  function trendDir(T) {
+    if (o.trend === "off") return 0;
+    var cl = closedAt(T).filter(function (c) { return c.m >= 60; }); if (cl.length < 8) return 0;
+    var from = cl[0];
+    if (o.trend === "2h" || o.trend === "1h") { var w = o.trend === "2h" ? 120 : 60, k = cl.filter(function (c) { return c.m >= T - w; }); if (k.length) from = k[0]; }
+    var d = cl[cl.length - 1].c - from.o;
+    return d >= 15 ? 1 : d <= -15 ? -1 : 0;
+  }
+  function touches(T, lvl, isLow) {
+    if (!o.sr) return 0;
+    var cl = closedAt(T).filter(function (c) { return c.m >= T - 240; }), n = 0, prev = false, broke = false;
+    cl.forEach(function (c) { var t = isLow ? c.l <= lvl + 2.5 : c.h >= lvl - 2.5; if (t && !prev) n++; prev = t; if (isLow ? c.c < lvl - 1 : c.c > lvl + 1) broke = true; });
+    return n >= 2 && !broke ? n : 0;
+  }
+  function plan(T) {
+    var cl = closedAt(T); if (!cl.length) return [];
+    var p = cl[cl.length - 1].c, b = box(T, p); if (!b) return [];
+    var out = [], tr = trendDir(T), e = Math.round(b.hi + o.gap), e2 = Math.round(b.lo - o.gap);
+    if (e - p >= 3 && tr >= 0 && !touches(T, b.hi, false)) out.push({ side: 1, entry: e, sl: e - 19, tp: e + 38, at: T });
+    if (p - e2 >= 3 && tr <= 0 && !touches(T, b.lo, true)) out.push({ side: -1, entry: e2, sl: e2 + 19, tp: e2 - 38, at: T });
+    return out;
+  }
+  function finish(x, px, T, why) {
+    x.exit = px; x.out = T; x.why = why; x.usd = (px - x.entry) * x.side; trades.push(x); open = null; after = T;
+    var loss = trades.some(function (t) { return t.usd < -0.5; }), sum = trades.reduce(function (a, t) { return a + t.usd; }, 0);
+    if (loss || trades.length >= 4 || sum * EUR <= -30) stopped = true;
+  }
+  for (var i = 0; i < C.length; i++) {
+    var c = C[i], T = c.m; /* candle c starts at T */
+    if (T >= 22 * 60) break;
+    /* orders computed at this candle's start (= close of the previous one) */
+    if (!open && !stopped && T >= 600 && T < 1200) pend = plan(T); else if (T >= 1200) pend = [];
+    if (!open && pend.length) {
+      var hit = pend.filter(function (x) { return x.side > 0 ? c.h >= x.entry : c.l <= x.entry; });
+      if (hit.length) {
+        var x = hit.length > 1 ? (Math.abs(c.o - hit[0].entry) < Math.abs(c.o - hit[1].entry) ? hit[0] : hit[1]) : hit[0];
+        open = { side: x.side, entry: x.side > 0 ? Math.max(x.entry, c.o) : Math.min(x.entry, c.o), sl: x.sl, sl0: x.sl, tp: x.tp, inT: T, be: false };
+        open.entry = Math.round(open.entry * 100) / 100; pend = [];
+        /* same candle: stop first (careful), then target */
+        if (open.side > 0 ? c.l <= open.sl : c.h >= open.sl) { finish(open, open.sl, T + 15, "SL"); continue; }
+        if (open.side > 0 ? c.h >= open.tp : c.l <= open.tp) { finish(open, open.tp, T + 15, "TP"); continue; }
+        if (o.be && (open.side > 0 ? c.h >= open.entry + 19 : c.l <= open.entry - 19)) open.be = true;
+        continue;
+      }
+    }
+    if (open) {
+      if (open.be) open.sl = open.entry;
+      if (T >= 21 * 60 + 45) { finish(open, c.o, T, "21:45"); continue; }
+      if (open.side > 0 ? c.l <= open.sl : c.h >= open.sl) { finish(open, open.sl, T + 15, open.be ? "BE" : "SL"); continue; }
+      if (open.side > 0 ? c.h >= open.tp : c.l <= open.tp) { finish(open, open.tp, T + 15, "TP"); continue; }
+      if (o.be && !open.be && (open.side > 0 ? c.h >= open.entry + 19 : c.l <= open.entry - 19)) open.be = true;
+    }
+  }
+  if (open) { var lc = C[C.length - 1]; finish(open, lc.c, lc.m + 15, "end"); }
+  return trades;
+}
+function simRun(all, o, days) {
+  var by = {}; all.forEach(function (c) { (by[c.d] = by[c.d] || []).push(c); });
+  var ds = Object.keys(by).sort().filter(function (d) { var w = new Date(d + "T12:00:00Z").getUTCDay(); return w >= 1 && w <= 5 && by[d].length >= 60; });
+  if (days) ds = ds.slice(-days);
+  var res = { days: [], n: 0, w: 0, l: 0, be: 0, usd: 0, eur: 0, gw: 0, gl: 0, dd: 0, peak: 0, curve: [], best: 0, worst: 0 };
+  var eq = 0;
+  ds.forEach(function (d) {
+    var tr = simDay(by[d], o), usd = 0;
+    tr.forEach(function (t) {
+      var e = t.usd * EUR - 0.06; t.eur = e; usd += t.usd; res.n++; eq += e;
+      if (t.usd > 0.5) { res.w++; res.gw += e; } else if (t.usd < -0.5) { res.l++; res.gl -= e; } else res.be++;
+      res.peak = Math.max(res.peak, eq); res.dd = Math.max(res.dd, res.peak - eq);
+    });
+    var de = tr.reduce(function (a, t) { return a + t.eur; }, 0);
+    res.best = Math.max(res.best, de); res.worst = Math.min(res.worst, de);
+    res.days.push({ d: d, trades: tr, eur: de }); res.usd += usd; res.curve.push(eq);
+  });
+  res.eur = eq; res.pf = res.gl > 0 ? res.gw / res.gl : null; res.wr = res.n ? res.w / res.n : 0;
+  return res;
+}
+
+/* ---------- simulator UI ---------- */
+var HIST = null;
+function histLoad(force) {
+  if (!force && !HIST) { var c = ld("lite-hist", null); if (c && c.rows) HIST = c; }
+  if (!force && HIST && Date.now() - HIST.at < 6 * 3600000) return Promise.resolve(HIST);
+  $("simMsg").textContent = "⏳ نجيب الشمعات (طلب واحد)…";
+  return td("time_series?symbol=XAU/USD&interval=15min&outputsize=5000&timezone=Europe/Rome&order=ASC").then(function (j) {
+    var rows = (j.values || []).map(function (v) { var dt = v.datetime; return [dt.slice(0, 10), +dt.slice(11, 13) * 60 + +dt.slice(14, 16), +(+v.open).toFixed(2), +(+v.high).toFixed(2), +(+v.low).toFixed(2), +(+v.close).toFixed(2)]; });
+    if (!rows.length) throw new Error("ما جاتش شمعات");
+    HIST = { at: Date.now(), rows: rows }; sv("lite-hist", HIST); return HIST;
+  });
+}
+function histCandles() { return HIST.rows.map(function (r) { return { d: r[0], m: r[1], o: r[2], h: r[3], l: r[4], c: r[5] }; }); }
+function simOpts() { return { trend: $("sTrend").value, sr: $("sSr").value === "1", gap: +$("sGap").value, be: $("sBe").value === "1" }; }
+function eu(v) { return '<b class="' + (v > 0.005 ? "up" : v < -0.005 ? "dn" : "") + '" style="direction:ltr;display:inline-block">' + (v > 0 ? "+" : v < 0 ? "−" : "") + f2(Math.abs(v)) + "€</b>"; }
+function simChart(curve) {
+  if (curve.length < 2) return "";
+  var W = 320, H = 110, hi = Math.max(0, Math.max.apply(null, curve)), lo = Math.min(0, Math.min.apply(null, curve)); if (hi === lo) hi = lo + 1;
+  var pts = [0].concat(curve).map(function (v, i) { return (i / curve.length * W).toFixed(1) + "," + ((hi - v) / (hi - lo) * H).toFixed(1); }).join(" ");
+  var z = ((hi - 0) / (hi - lo) * H).toFixed(1), last = curve[curve.length - 1];
+  return '<svg viewBox="0 0 ' + W + " " + (H + 4) + '" style="width:100%;margin-top:8px"><line x1="0" x2="' + W + '" y1="' + z + '" y2="' + z + '" stroke="#444" stroke-dasharray="4 4"/><polyline fill="none" stroke="' + (last >= 0 ? "#3ccf8e" : "#ff6b6b") + '" stroke-width="2" points="' + pts + '"/></svg>';
+}
+function simShow(R, o) {
+  var h = '<div class="card"><h2>📊 النتيجة · ' + R.days.length + " نهار</h2>";
+  h += '<div style="text-align:center;margin:4px 0 8px"><span class="pl ' + (R.eur >= 0 ? "up" : "dn") + '">' + (R.eur >= 0 ? "+" : "−") + f2(Math.abs(R.eur)) + '€</span><div class="muted">الصافي بعد الرسوم · لوت 0.01</div></div>';
+  h += '<div class="grid2">' +
+    '<div class="kv"><span>الصفقات</span><b>' + R.n + "</b></div>" +
+    '<div class="kv"><span>نسبة الربح</span><b>' + Math.round(R.wr * 100) + "%</b></div>" +
+    '<div class="kv"><span>رابحة · خاسرة · تعادل</span><b>' + R.w + " · " + R.l + " · " + R.be + "</b></div>" +
+    '<div class="kv"><span>Profit Factor</span><b>' + (R.pf == null ? "—" : f2(R.pf)) + "</b></div>" +
+    '<div class="kv"><span>أكبر هبوط</span><b>−' + f2(R.dd) + "€</b></div>" +
+    '<div class="kv"><span>المعدّل في الصفقة</span><b>' + (R.n ? f2(R.eur / R.n) : "0") + "€</b></div>" +
+    '<div class="kv"><span>أحسن نهار</span>' + eu(R.best) + "</div>" +
+    '<div class="kv"><span>أسوأ نهار</span>' + eu(R.worst) + "</div></div>";
+  h += simChart(R.curve);
+  h += '<div class="muted" style="margin-top:6px">Profit Factor فوق 1 = القاعدة تربح. فوق 1.5 = باهية.</div></div>';
+  h += '<div class="card"><h2>📅 نهار بنهار</h2>';
+  R.days.slice().reverse().forEach(function (d) {
+    var t = d.trades;
+    h += "<details><summary><span>" + d.d.slice(8, 10) + "/" + d.d.slice(5, 7) + ' <span class="muted">· ' + (t.length ? t.length + " صفقة" : "ما فماش") + "</span></span>" + (t.length ? eu(d.eur) : "") + "</summary>";
+    t.forEach(function (x) { h += '<div class="muted" style="margin:4px 0">' + (x.side > 0 ? "🟢 Buy " : "🔴 Sell ") + hm(x.inT) + " · " + f2(x.entry) + " ← " + f2(x.exit) + " · " + ({ TP: "🎯 TP", SL: "SL", BE: "تعادل", "21:45": "تسكّرت 21:45", end: "آخر النهار" }[x.why] || x.why) + " · " + eu(x.eur) + "</div>"; });
+    h += "</details>";
+  });
+  $("simOut").innerHTML = h + "</div>";
+}
+function simCompare() {
+  var C = histCandles(), n = +$("sDays").value, base = simOpts();
+  var V = [
+    ["القاعدة توّا", {}], ["الاتجاه: آخر ساعتين", { trend: "2h" }], ["الاتجاه: آخر ساعة", { trend: "1h" }], ["بلا فلتر اتجاه", { trend: "off" }],
+    ["بلا فلتر دعم", { sr: false }], ["الأمر بعيد 6$", { gap: 6 }], ["الـ SL ما يتحرّكش", { be: false }]
+  ];
+  var cur = { trend: "day", sr: true, gap: 3, be: true };
+  var h = '<div class="card"><h2>⚖️ المقارنة · ' + (n || "كل") + ' النهارات</h2><table class="simt"><tr><th>النسخة</th><th>صفقات</th><th>ربح%</th><th>PF</th><th>الصافي</th></tr>';
+  var best = null;
+  V.forEach(function (v) {
+    var o = Object.assign({}, cur, v[1]), R = simRun(C, o, n);
+    if (!best || R.eur > best.eur) best = { n: v[0], eur: R.eur };
+    h += "<tr><td style=\"text-align:right\">" + v[0] + "</td><td>" + R.n + "</td><td>" + Math.round(R.wr * 100) + "</td><td>" + (R.pf == null ? "—" : f2(R.pf)) + "</td><td>" + eu(R.eur) + "</td></tr>";
+  });
+  h += "</table>";
+  h += '<div class="note ok" style="margin-top:8px">الأحسن في هالنهارات: <b>' + esc(best.n) + "</b>. ردّ بالك: نسخة تربح في فترة قصيرة موش ضمان. نبدّلو القاعدة كان كي الفرق كبير ويتعاود في فترات أخرى.</div></div>";
+  $("simOut").innerHTML = h;
+}
+function simGo(cmp) {
+  if (!S.key) { $("simMsg").textContent = "🔑 حطّ مفتاح Twelve Data في الإعدادات."; return; }
+  histLoad(false).then(function () {
+    var rows = HIST.rows, a = rows[0], b = rows[rows.length - 1];
+    $("simMsg").textContent = "✅ شمعات من " + a[0].slice(8) + "/" + a[0].slice(5, 7) + " لـ " + b[0].slice(8) + "/" + b[0].slice(5, 7) + ".";
+    setTimeout(function () { if (cmp) simCompare(); else simShow(simRun(histCandles(), simOpts(), +$("sDays").value), simOpts()); }, 20);
+  }).catch(function (e) { $("simMsg").textContent = "⚠️ " + e.message; });
+}
+$("simRun").addEventListener("click", function () { simGo(false); });
+$("simCmp").addEventListener("click", function () { simGo(true); });
 
 /* ---------- loop ---------- */
 var lastP = 0, lastC = 0;
