@@ -355,6 +355,31 @@ function renderLevels() {
   $("lvlBox").innerHTML = h + '</div><div class="muted" style="margin-top:6px">السوم برشا مرّات يوقف ولا يرجع على هالمستويات. للمعلومة برك: القواعد ما تبدّلتش.</div>';
 }
 
+
+/* ---------- order grade A/B/C (info only, rules unchanged) ---------- */
+function strongLvl(lvl, isLow) {
+  var m = rome().mins, C = S.candles.filter(function (c) { return c.m + 15 <= m && c.m >= m - 360; }), n = 0, prev = false;
+  C.forEach(function (c) { var t = isLow ? c.l <= lvl + 2.5 : c.h >= lvl - 2.5; if (t && !prev) n++; prev = t; });
+  return n;
+}
+function grade(o, box) {
+  var buy = o.side === "buy", tr = trend(), good = [], bad = [];
+  if ((buy && tr.dir > 0) || (!buy && tr.dir < 0)) good.push("مع اتجاه النهار (" + (tr.d >= 0 ? "+" : "") + f0(tr.d) + "$)");
+  else bad.push("الاتجاه موش واضح (" + (tr.d >= 0 ? "+" : "") + f0(tr.d) + "$)");
+  var l = lvlNear(o); if (l) bad.push(l.n + " قدّام الأمر بـ " + f0(Math.abs(l.v - o.entry)) + "$"); else good.push("الطريق للهدف فاضي من المستويات الكبار");
+  var k = box ? strongLvl((buy ? box.hi : box.lo) - S.off, !buy) : 0;
+  if (k >= 3) bad.push((buy ? "مقاومة" : "دعم") + " مضروب " + k + " مرّات في 6 سوايع"); else good.push((buy ? "المقاومة" : "الدعم") + " موش مضروب برشا");
+  if (box && (box.w < 10 || box.w > 26)) bad.push("الصندوق " + (box.w < 10 ? "ضيّق" : "عريض") + " (" + f0(box.w) + "$)"); else if (box) good.push("الصندوق في القدّ (" + f0(box.w) + "$)");
+  var g = bad.length === 0 ? "A" : bad.length === 1 ? "B" : "C";
+  return { g: g, good: good, bad: bad };
+}
+function gradeHtml(o, box) {
+  var r = grade(o, box), col = { A: "var(--grn)", B: "var(--amb)", C: "var(--red)" }[r.g], txt = { A: "أمر قوي", B: "أمر عادي", C: "أمر ضعيف" }[r.g];
+  return '<details class="grade" style="margin-top:8px"><summary><span><b style="display:inline-block;min-width:26px;text-align:center;border-radius:8px;padding:0 6px;margin-inline-end:6px;background:' + col + ';color:#111">' + r.g + "</b>" + txt + '</span><span class="muted">التفاصيل ▾</span></summary>' +
+    r.good.map(function (x) { return '<div class="muted" style="margin-top:4px">✅ ' + esc(x) + "</div>"; }).join("") + r.bad.map(function (x) { return '<div class="muted" style="margin-top:4px">⚠️ ' + esc(x) + "</div>"; }).join("") +
+    '<div class="muted" style="margin-top:6px;font-size:12px">العلامة للمعلومة برك: القواعد ما تبدّلتش.</div></details>';
+}
+
 /* ---------- phase ---------- */
 function phase() {
   var t = rome(), m = t.mins, st = dayStatus(), d = day();
@@ -422,6 +447,7 @@ function renderBox() {
     h += '<div class="order ' + o.side + '"><div class="hd"><b style="color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy Stop" : "🔴 Sell Stop") + '</b><span class="muted">لوت 0.01</span></div>' +
       '<div class="nums"><div><span>الدخول</span><b>' + o.entry + "</b></div><div><span>SL</span><b>" + o.sl + "</b></div><div><span>TP</span><b>" + o.tp + "</b></div></div>" +
       (function () { var l = lvlNear(o); return l ? '<div class="note warn" style="margin-top:8px">🧱 ' + esc(l.n) + " " + f2(l.v) + " قدّام الأمر بـ " + f0(Math.abs(l.v - o.entry)) + "$. السوم ينجم يوقف غادي.</div>" : ""; })() +
+      gradeHtml(o, b) +
       (allow ? '<button class="btn wide ' + (buy ? "grn" : "red") + '" style="margin-top:8px" data-fill="' + o.side + '">✅ تفعّل في MT5</button>' : "") + "</div>";
   });
   (r.skip || []).forEach(function (x) { h += '<div class="note warn" style="margin-top:6px">' + esc(x) + "</div>"; });
