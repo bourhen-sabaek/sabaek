@@ -77,6 +77,9 @@ select{font:inherit;background:#0d0f15;color:var(--tx);border:1px solid var(--li
 .simt{width:100%;border-collapse:collapse;font-size:13px}.simt th,.simt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}.simt th{color:var(--mut);font-weight:600}
 details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between}summary::-webkit-details-marker{display:none}
 .up{color:var(--grn)}.dn{color:var(--red)}
+.kvlist .lv{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:14px}
+.kvlist .lv b{direction:ltr;font-variant-numeric:tabular-nums}.kvlist .lv.y b{color:#b48cff}.kvlist .lv.n b{color:#5aa8ff}.kvlist .lv.r b{color:var(--gold)}
+.kvlist .lv.me{background:rgba(232,194,102,.08);border-radius:8px;padding:6px 8px;color:var(--tx)}.kvlist .lv i{font-style:normal}
 </style>
 </head>
 <body>
@@ -91,6 +94,7 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
   <div class="card phase"><div class="ic" id="phIc">☕</div><div><b id="phT">…</b><div class="muted" id="phS"></div></div></div>
   <div id="keyWarn"></div>
   <div class="card"><h2>📈 الشارت متاع اليوم (15 دقيقة)</h2><div id="chart" class="muted">…</div></div>
+  <div class="card"><h2>🧱 المستويات الكبار</h2><div id="lvlBox" class="muted">…</div></div>
   <div class="card"><h2>📦 المستطيل</h2><div id="boxBox" class="muted">…</div></div>
   <div class="card"><h2>🎯 الأوامر</h2><div id="ordBox" class="muted">…</div></div>
   <div class="card"><h2>📒 اليوم</h2><div id="dayBox"></div></div>
@@ -225,12 +229,15 @@ function loadPrice() {
   }).catch(function (e) { S.err = e.message; render(); });
 }
 function loadCandles() {
-  return td("time_series?symbol=XAU/USD&interval=15min&outputsize=96&timezone=Europe/Rome&order=ASC").then(function (j) {
+  return td("time_series?symbol=XAU/USD&interval=15min&outputsize=200&timezone=Europe/Rome&order=ASC").then(function (j) {
     var t = rome();
-    S.candles = (j.values || []).map(function (v) {
+    var all = (j.values || []).map(function (v) {
       var dt = v.datetime, hh = +dt.slice(11, 13), mm = +dt.slice(14, 16);
       return { d: dt.slice(0, 10), m: hh * 60 + mm, o: +v.open, h: +v.high, l: +v.low, c: +v.close };
-    }).filter(function (c) { return c.d === t.iso; });
+    });
+    S.candles = all.filter(function (c) { return c.d === t.iso; });
+    var pd = all.filter(function (c) { return c.d < t.iso; }).map(function (c) { return c.d; }).pop();
+    S.prev = pd ? all.filter(function (c) { return c.d === pd; }) : [];
     S.candAt = Date.now(); S.err = ""; render(); check();
   }).catch(function (e) { S.err = e.message; render(); });
 }
@@ -320,6 +327,34 @@ function plan() {
   r.orders = out; r.skip = skip; return r;
 }
 
+
+/* ---------- key levels (info only, rules unchanged) ---------- */
+function levels() {
+  var L = [], p = px();
+  function hl(list) { var hi = -1e9, lo = 1e9; list.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); }); return list.length ? { hi: mt5(hi), lo: mt5(lo) } : null; }
+  var y = hl(S.prev || []); if (y && (S.prev || []).length >= 20) { L.push({ v: y.hi, n: "قمّة البارح", k: "y" }); L.push({ v: y.lo, n: "قاع البارح", k: "y" }); }
+  var nt = hl(S.candles.filter(function (c) { return c.m >= 60 && c.m < 540 && c.m + 15 <= rome().mins; })); if (nt && rome().mins >= 540) { L.push({ v: nt.hi, n: "قمّة الليل", k: "n" }); L.push({ v: nt.lo, n: "قاع الليل", k: "n" }); }
+  if (p != null) { var b = Math.floor(p / 25) * 25; [b - 25, b, b + 25, b + 50].forEach(function (v) { if (Math.abs(v - p) <= 40) L.push({ v: v, n: v % 100 === 0 ? "رقم كبير" : "رقم دائري", k: "r" }); }); }
+  return L.sort(function (a, b) { return b.v - a.v; });
+}
+function lvlNear(o) {
+  /* a big level just ahead of the order (in its direction, within 10$) */
+  var buy = o.side === "buy";
+  return levels().filter(function (l) { var d = buy ? l.v - o.entry : o.entry - l.v; return d > -1 && d <= 10; }).sort(function (a, b) { return Math.abs(a.v - o.entry) - Math.abs(b.v - o.entry); })[0] || null;
+}
+function renderLevels() {
+  var L = levels(), p = px();
+  if (!L.length) { $("lvlBox").textContent = "نستناو الشمعات…"; return; }
+  var h = '<div class="kvlist">', placed = false;
+  L.forEach(function (l) {
+    if (!placed && p != null && p > l.v) { h += '<div class="lv me"><span>⬅ السوم توّا</span><b>' + f2(p) + "</b></div>"; placed = true; }
+    var d = p != null ? l.v - p : null;
+    h += '<div class="lv ' + l.k + '"><span>' + esc(l.n) + (d != null ? ' <i class="muted">(' + (d >= 0 ? "+" : "−") + f0(Math.abs(d)) + "$)</i>" : "") + "</span><b>" + f2(l.v) + "</b></div>";
+  });
+  if (!placed && p != null) h += '<div class="lv me"><span>⬅ السوم توّا</span><b>' + f2(p) + "</b></div>";
+  $("lvlBox").innerHTML = h + '</div><div class="muted" style="margin-top:6px">السوم برشا مرّات يوقف ولا يرجع على هالمستويات. للمعلومة برك: القواعد ما تبدّلتش.</div>';
+}
+
 /* ---------- phase ---------- */
 function phase() {
   var t = rome(), m = t.mins, st = dayStatus(), d = day();
@@ -341,7 +376,7 @@ function render() {
   $("pxSub").textContent = p != null ? "MT5 تقريبي · " + new Date(S.priceAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "MT5";
   var ph = phase(); $("phIc").textContent = ph.ic; $("phT").textContent = ph.t; $("phS").textContent = ph.s;
   $("keyWarn").innerHTML = !S.key ? '<div class="note warn">🔑 حط مفتاح Twelve Data في <b>الإعدادات</b> باش يجيك السعر.</div>' : S.err ? '<div class="note bad">⚠️ السعر ما جاش: ' + esc(S.err) + "</div>" : "";
-  renderChart(); renderBox(); renderDay(); renderTrade();
+  renderChart(); renderLevels(); renderBox(); renderDay(); renderTrade();
   $("infoBox").innerHTML = "طلبات السعر اليوم: <b>" + (S.usage.d === t.iso ? S.usage.n : 0) + "</b> / 800 (المجاني).<br>فرق MT5: " + (S.off >= 0 ? "+" : "") + f2(S.off) + "$<br>السعر يتجدّد كل دقيقة والتطبيق محلول.";
 }
 function renderChart() {
@@ -356,6 +391,7 @@ function renderChart() {
   var s = '<svg viewBox="0 0 ' + W + " " + (H + 16) + '" width="100%" style="direction:ltr">';
   s += '<rect x="' + X(10 * 60) + '" y="0" width="' + (X(20 * 60) - X(10 * 60)) + '" height="' + H + '" fill="rgba(232,194,102,.06)"/>';
   var b = r.box || r.b; if (b) s += '<rect x="' + X(b.from) + '" y="' + Y(b.hi) + '" width="' + Math.max(2, X(b.to) - X(b.from)) + '" height="' + Math.max(1, Y(b.lo) - Y(b.hi)) + '" fill="rgba(90,168,255,.10)" stroke="#5aa8ff" stroke-dasharray="3 3"/>';
+  levels().filter(function (l) { return l.k === "y" && l.v < hi && l.v > lo; }).forEach(function (l) { s += '<line x1="0" x2="' + (W - padR) + '" y1="' + Y(l.v) + '" y2="' + Y(l.v) + '" stroke="#b48cff" stroke-dasharray="2 4"/><text x="' + (W - padR + 3) + '" y="' + (Y(l.v) + 4) + '" fill="#b48cff" font-size="9">' + (l.n === "قمّة البارح" ? "Y-H" : "Y-L") + "</text>"; });
   var cw = Math.max(1.5, (W - padR) / ((m1 - m0) / 15) * 0.7);
   C.forEach(function (c) {
     var up = c.c >= c.o, col = up ? "#3ccf8e" : "#ff6b6b", x = X(c.m + 7.5);
@@ -385,6 +421,7 @@ function renderBox() {
     var buy = o.side === "buy";
     h += '<div class="order ' + o.side + '"><div class="hd"><b style="color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy Stop" : "🔴 Sell Stop") + '</b><span class="muted">لوت 0.01</span></div>' +
       '<div class="nums"><div><span>الدخول</span><b>' + o.entry + "</b></div><div><span>SL</span><b>" + o.sl + "</b></div><div><span>TP</span><b>" + o.tp + "</b></div></div>" +
+      (function () { var l = lvlNear(o); return l ? '<div class="note warn" style="margin-top:8px">🧱 ' + esc(l.n) + " " + f2(l.v) + " قدّام الأمر بـ " + f0(Math.abs(l.v - o.entry)) + "$. السوم ينجم يوقف غادي.</div>" : ""; })() +
       (allow ? '<button class="btn wide ' + (buy ? "grn" : "red") + '" style="margin-top:8px" data-fill="' + o.side + '">✅ تفعّل في MT5</button>' : "") + "</div>";
   });
   (r.skip || []).forEach(function (x) { h += '<div class="note warn" style="margin-top:6px">' + esc(x) + "</div>"; });
