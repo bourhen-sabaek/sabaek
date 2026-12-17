@@ -79,6 +79,9 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
 .up{color:var(--grn)}.dn{color:var(--red)}
 .kvlist .lv{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px dashed var(--line);font-size:14px}
 .kvlist .lv b{direction:ltr;font-variant-numeric:tabular-nums}.kvlist .lv.y b{color:#b48cff}.kvlist .lv.n b{color:#5aa8ff}.kvlist .lv.r b{color:var(--gold)}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;padding:5px 12px;cursor:pointer}.seg button.on{background:rgba(232,194,102,.18);color:var(--gold);font-weight:700}
+.trow{display:flex;justify-content:space-between;align-items:center;padding:7px 2px;border-bottom:1px dashed var(--line);font-size:14px}.trow b{direction:ltr;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;border-radius:8px;padding:1px 8px;font-size:12px;font-weight:700}.tag.up{background:rgba(60,207,142,.15);color:var(--grn)}.tag.dn{background:rgba(255,107,107,.13);color:var(--red)}.tag.nt{background:var(--card2);color:var(--mut)}
 .kvlist .lv.me{background:rgba(232,194,102,.08);border-radius:8px;padding:6px 8px;color:var(--tx)}.kvlist .lv i{font-style:normal}
 </style>
 </head>
@@ -100,6 +103,15 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
   <div class="card"><h2>📒 اليوم</h2><div id="dayBox"></div></div>
 </section>
 
+<!-- MARKET (live structure) -->
+<section class="view" id="v-mkt">
+  <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📈 السوق مباشرة</h2><div class="seg" id="tfSeg"><button data-tf="5" class="on">M5</button><button data-tf="15">M15</button><button data-tf="60">H1</button></div></div>
+    <div id="mktChart" class="muted" style="margin-top:8px">…</div>
+    <div class="muted" style="font-size:11px;margin-top:4px;line-height:1.7"><b style="color:var(--grn)">HH</b> قمّة أعلى · <b style="color:var(--grn)">HL</b> قاع أعلى · <b style="color:var(--red)">LH</b> قمّة أوطى · <b style="color:var(--red)">LL</b> قاع أوطى · <b>BOS</b> كسر مع الاتجاه · <b style="color:var(--gold)">CHoCH</b> الاتجاه تبدّل · الخطوط المقطّعة: دعم/مقاومة (عدد اللمسات)</div></div>
+  <div class="card"><h2>🧭 قراية الهيكل</h2><div id="mktRead" class="muted">…</div></div>
+  <div class="card"><h2>🎯 إشارات الهيكل اليوم <span class="tag nt">تجريبي</span></h2><div id="mktSig" class="muted">…</div></div>
+</section>
+
 <!-- TRADE -->
 <section class="view" id="v-trade">
   <div class="card"><h2>💼 الصفقة</h2><div id="tradeBox"></div></div>
@@ -117,6 +129,7 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
       <div><label>SL للدخول في 1R</label><select id="sBe"><option value="1" selected>إيه (توّا)</option><option value="0">لا</option></select></div>
     </div>
     <div class="row" style="margin-top:10px"><button class="btn pri" id="simRun" style="flex:1">▶️ شغّل</button><button class="btn" id="simCmp" style="flex:1">⚖️ قارن</button></div>
+    <button class="btn wide" id="simSx" style="margin-top:8px">🧭 الهيكل ضد الصندوق</button>
     <div class="muted" id="simMsg" style="margin-top:6px"></div>
   </div>
   <div id="simOut"></div>
@@ -130,9 +143,14 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
 <!-- SETTINGS -->
 <section class="view" id="v-set">
   <div class="card"><h2>🔑 مفتاح السعر (Twelve Data)</h2>
-    <div class="muted">اعمل حساب مجاني في twelvedata.com، وانسخ الـ API Key من الـ Dashboard وحطّو هوني. يتحفظ في تليفونك برك.</div>
+    <div class="muted">يلزم للمحاكي، وللأسعار كي البوت يطيح. يتحفظ في تليفونك برك.</div>
     <label>API Key</label><input id="keyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="مثال: 1a2b3c...">
     <div class="row" style="margin-top:8px"><button class="btn pri" id="keySave">حفظ</button><span class="muted" id="keyMsg"></span></div>
+  </div>
+  <div class="card"><h2>🤖 البوت (مصدر الأسعار)</h2>
+    <div class="muted">التطبيق ياخو الشمعات من البوت متاعك (Cloudflare)، هكا ما يصرفش من الـ 800 طلب. كان البوت طاح، يرجع للمفتاح وحدو.</div>
+    <label>رابط البوت</label><input id="botIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://sabaek-bot....workers.dev">
+    <div class="row" style="margin-top:8px"><button class="btn pri" id="botSave">حفظ</button><span class="muted" id="botMsg"></span></div>
   </div>
   <div class="card"><h2>📏 قيس سعر MT5</h2>
     <div class="muted">اكتب السعر اللي تشوفو توّا في MT5 (Sell)، والتطبيق يضبط الفرق وحدو.</div>
@@ -148,6 +166,7 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
 
 <nav>
   <button class="on" data-v="home"><i>🏠</i>الرئيسية</button>
+  <button data-v="mkt"><i>📈</i>السوق</button>
   <button data-v="trade"><i>💼</i>الصفقة</button>
   <button data-v="sim"><i>🔁</i>المحاكي</button>
   <button data-v="rules"><i>📜</i>القواعد</button>
@@ -156,6 +175,10 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
 
 <script>
 "use strict";
+/* ---------- lot (0.02 from Monday 21/12/2026) ---------- */
+function LOT() { return rome().iso >= "2026-12-21" ? 0.02 : 0.01; }
+function MAXL() { return Math.round(30 * LOT() / 0.01); }
+function EURX() { return 0.91 * LOT() / 0.01; }
 /* ---------- storage ---------- */
 function ld(k, d) { try { var v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
 function sv(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -170,11 +193,12 @@ var RULES = [
   "Buy Stop فوق القمّة بـ 3$، وSell Stop تحت القاع بـ 3$. كل أمر بعيد على السعر 3$ على الأقل.",
   "درس 02/12: كي يكون الذهب طالع اليوم (+15$ ولا أكثر) ما نبيعوش، وكي يكون هابط ما نشريوش.",
   "ما نبيعوش على دعم وما نشريوش تحت مقاومة: كي السعر ضرب البلاصة مرّتين ولا أكثر وما سكّرت حتى شمعة وراها.",
-  "SL 19$، TP 38$ (2R)، لوت 0.01.",
+  "SL 19$، TP 38$ (2R)، لوت " + LOT() + (LOT() < 0.02 ? " (0.02 من الإثنين 21/12)." : "."),
   "صفقة وحدة في وقت واحد: كي يتفعّل أمر، الثاني يتحذف في الحين.",
   "كي توصل الصفقة 1R (+19$)، الستوب يطلع لسعر الدخول.",
   "🛑 الستوب عمرو ما يتبعّد لتحت. يطلع ولا يقعد في بلاصتو.",
-  "بعد صفقة خاسرة: نسكّرو النهار. كي نربحو: أقصى 4 صفقات. حد الخسارة 30€ في النهار.",
+  "بعد صفقة خاسرة: نسكّرو النهار. كي نربحو: أقصى 4 صفقات. حد الخسارة " + MAXL() + "€ في النهار.",
+  "إشارات الهيكل (📈 السوق) تجريبية: معلومة زايدة، موش قاعدة. ما تبدّلش قواعد الصندوق.",
   "ما ندخلوش قبل خبر قوي بربع ساعة، ولا بعدو بربع ساعة.",
   "20:00: نحذفو الأوامر اللي ما تفعّلتش. الصفقة المفتوحة تتسكّر قبل 21:55."
 ];
@@ -184,7 +208,8 @@ $("rulesList").innerHTML = RULES.map(function (r) { return "<li>" + esc(r) + "</
 var S = {
   key: ld("lite-key", ""), off: ld("lite-off", 0.8),
   price: null, priceAt: 0, candles: [], candAt: 0, err: "",
-  day: ld("lite-day", null), seen: ld("lite-seen", {}), usage: ld("lite-usage", { d: "", n: 0 })
+  day: ld("lite-day", null), seen: ld("lite-seen", {}), usage: ld("lite-usage", { d: "", n: 0 }),
+  bot: ld("lite-bot", "https://sabaek-bot.barhoumibourhen1.workers.dev"), m5: [], src: "", feedAt: 0, feedErr: "", botUsed: null, tf: 5
 };
 var EUR = 0.91; /* 0.01 lot: 1$ move ≈ 0.91€ */
 
@@ -193,7 +218,8 @@ function rome() {
   var p = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Rome", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", weekday: "short", hour12: false }).formatToParts(new Date());
   var o = {}; p.forEach(function (x) { o[x.type] = x.value; });
   var h = +o.hour % 24, m = +o.minute;
-  return { iso: o.year + "-" + o.month + "-" + o.day, mins: h * 60 + m, hhmm: (h < 10 ? "0" : "") + h + ":" + o.minute, wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(o.weekday) };
+  var iso = o.year + "-" + o.month + "-" + o.day;
+  return { iso: iso, day: Math.round(Date.parse(iso + "T00:00:00Z") / 864e5), mins: h * 60 + m, hhmm: (h < 10 ? "0" : "") + h + ":" + o.minute, wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(o.weekday) };
 }
 function marketOpen() { var t = rome(); if (t.wd === 6) return false; if (t.wd === 0) return t.mins >= 23 * 60; if (t.wd === 5) return t.mins < 23 * 60; return t.mins < 23 * 60 || t.mins >= 0; }
 function hm(m) { var h = Math.floor(m / 60), mm = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm; }
@@ -208,7 +234,7 @@ function saveDay() { sv("lite-day", S.day); }
 function dayStatus() {
   var d = day(), loss = d.trades.some(function (x) { return x.result < 0; }), n = d.trades.length + (d.open ? 1 : 0);
   var sum = d.trades.reduce(function (a, x) { return a + x.result; }, 0);
-  return { loss: loss, n: n, sum: sum, stop: loss || n >= 4 || sum <= -30 };
+  return { loss: loss, n: n, sum: sum, stop: loss || n >= 4 || sum <= -MAXL() };
 }
 
 /* ---------- Twelve Data ---------- */
@@ -240,6 +266,26 @@ function loadCandles() {
     S.prev = pd ? all.filter(function (c) { return c.d === pd; }) : [];
     S.candAt = Date.now(); S.err = ""; render(); check();
   }).catch(function (e) { S.err = e.message; render(); });
+}
+/* ---------- the bot feed (5-min candles shared by the bot and the app) ---------- */
+function openAt(t) { var d = Math.floor(t / 1440), m = t % 1440, w = (d + 4) % 7; return (w >= 1 && w <= 4) || (w === 5 && m < 1380) || (w === 0 && m >= 1380); }
+function isoOf(t) { return new Date(Math.floor(t / 1440) * 864e5).toISOString().slice(0, 10); }
+function loadFeed() {
+  if (!S.bot) return Promise.reject(new Error("ما فماش رابط بوت"));
+  return fetch(S.bot.replace(/\/+$/, "") + "/feed", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("البوت ردّ " + r.status); return r.json(); }).then(function (j) {
+    if (!j || !j.rows || !j.rows.length) throw new Error("البوت ما عندوش شمعات");
+    if (marketOpen() && Date.now() - j.at > 7 * 60000) throw new Error("شمعات البوت قديمة");
+    S.m5 = j.rows.filter(function (r) { return openAt(r[0]); }).map(function (r) { return { t: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }; });
+    S.price = S.m5[S.m5.length - 1].c; S.priceAt = j.at; S.src = "bot"; S.feedAt = Date.now(); S.feedErr = ""; S.botUsed = j.used; S.err = "";
+    build15(); MK = null; render(); check();
+  });
+}
+function build15() {
+  var t = rome(), q = SX.agg(S.m5, 15).map(function (c) { return { d: isoOf(c.t), m: c.t % 1440, o: c.o, h: c.h, l: c.l, c: c.c }; });
+  S.candles = q.filter(function (c) { return c.d === t.iso; });
+  var pd = q.filter(function (c) { var w = new Date(c.d + "T12:00:00Z").getUTCDay(); return c.d < t.iso && w >= 1 && w <= 5; }).map(function (c) { return c.d; }).pop();
+  S.prev = pd ? q.filter(function (c) { return c.d === pd; }) : [];
+  S.candAt = Date.now();
 }
 function mt5(v) { return v + S.off; }
 function px() { return S.price != null && Date.now() - S.priceAt < 5 * 60000 ? mt5(S.price) : null; }
@@ -398,11 +444,12 @@ function render() {
   var p = px(), t = rome();
   $("pxVal").textContent = p != null ? f2(p) : "—";
   $("pxDot").className = "dot" + (p != null ? " on" : "");
-  $("pxSub").textContent = p != null ? "MT5 تقريبي · " + new Date(S.priceAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) : "MT5";
+  $("pxSub").textContent = p != null ? "MT5 تقريبي · " + new Date(S.priceAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + (S.src === "bot" ? " · 🤖" : "") : "MT5";
   var ph = phase(); $("phIc").textContent = ph.ic; $("phT").textContent = ph.t; $("phS").textContent = ph.s;
-  $("keyWarn").innerHTML = !S.key ? '<div class="note warn">🔑 حط مفتاح Twelve Data في <b>الإعدادات</b> باش يجيك السعر.</div>' : S.err ? '<div class="note bad">⚠️ السعر ما جاش: ' + esc(S.err) + "</div>" : "";
-  renderChart(); renderLevels(); renderBox(); renderDay(); renderTrade();
-  $("infoBox").innerHTML = "طلبات السعر اليوم: <b>" + (S.usage.d === t.iso ? S.usage.n : 0) + "</b> / 800 (المجاني).<br>فرق MT5: " + (S.off >= 0 ? "+" : "") + f2(S.off) + "$<br>السعر يتجدّد كل دقيقة والتطبيق محلول.";
+  var bw = S.src !== "bot" && S.feedErr ? '<div class="note warn">🤖 البوت: ' + esc(S.feedErr) + (S.key ? ". نخدمو بالمفتاح." : ".") + "</div>" : "";
+  $("keyWarn").innerHTML = bw + (S.src === "bot" ? "" : !S.key ? '<div class="note warn">🔑 حط مفتاح Twelve Data في <b>الإعدادات</b> باش يجيك السعر.</div>' : S.err ? '<div class="note bad">⚠️ السعر ما جاش: ' + esc(S.err) + "</div>" : "");
+  renderChart(); renderLevels(); renderBox(); renderDay(); renderTrade(); renderMkt();
+  $("infoBox").innerHTML = "مصدر السعر: <b>" + (S.src === "bot" ? "🤖 البوت" : S.key ? "🔑 المفتاح" : "—") + "</b>" + (S.botUsed != null ? " · البوت استعمل <b>" + S.botUsed + "</b> / 800 اليوم" : "") + "<br>طلبات التطبيق اليوم: <b>" + (S.usage.d === t.iso ? S.usage.n : 0) + "</b><br>فرق MT5: " + (S.off >= 0 ? "+" : "") + f2(S.off) + "$<br>لوت توّا: <b>" + LOT() + "</b> · حد الخسارة " + MAXL() + "€";
 }
 function renderChart() {
   var C = S.candles; if (!C.length) { $("chart").textContent = S.key ? "الشمعات مازالت ما جاتش…" : "—"; return; }
@@ -444,7 +491,7 @@ function renderBox() {
   if (!allow) h += '<div class="note warn">' + (d.open ? "عندك صفقة مفتوحة: ما فماش أوامر جداد." : st.stop ? "النهار تسكّر بالقواعد. الأرقام للمعلومة برك." : "برّا وقت التداول (10:00–20:00). الأرقام للمعلومة برك.") + "</div>";
   r.orders.forEach(function (o) {
     var buy = o.side === "buy";
-    h += '<div class="order ' + o.side + '"><div class="hd"><b style="color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy Stop" : "🔴 Sell Stop") + '</b><span class="muted">لوت 0.01</span></div>' +
+    h += '<div class="order ' + o.side + '"><div class="hd"><b style="color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy Stop" : "🔴 Sell Stop") + '</b><span class="muted">لوت ' + LOT() + '</span></div>' +
       '<div class="nums"><div><span>الدخول</span><b>' + o.entry + "</b></div><div><span>SL</span><b>" + o.sl + "</b></div><div><span>TP</span><b>" + o.tp + "</b></div></div>" +
       (function () { var l = lvlNear(o); return l ? '<div class="note warn" style="margin-top:8px">🧱 ' + esc(l.n) + " " + f2(l.v) + " قدّام الأمر بـ " + f0(Math.abs(l.v - o.entry)) + "$. السوم ينجم يوقف غادي.</div>" : ""; })() +
       gradeHtml(o, b) +
@@ -457,7 +504,7 @@ function renderBox() {
 }
 function renderDay() {
   var d = day(), st = dayStatus();
-  var h = '<div class="chips"><span class="chip">صفقات: <b>' + st.n + " / 4</b></span><span class=\"chip\">اليوم: <b style=\"direction:ltr;display:inline-block;color:" + (st.sum < 0 ? "var(--red)" : "var(--grn)") + '">' + (st.sum >= 0 ? "+" : "") + f2(st.sum) + "€</b></span><span class=\"chip\">الحد: 30€</span></div>";
+  var h = '<div class="chips"><span class="chip">صفقات: <b>' + st.n + " / 4</b></span><span class=\"chip\">اليوم: <b style=\"direction:ltr;display:inline-block;color:" + (st.sum < 0 ? "var(--red)" : "var(--grn)") + '">' + (st.sum >= 0 ? "+" : "") + f2(st.sum) + "€</b></span><span class=\"chip\">الحد: " + MAXL() + "€</span></div>";
   d.trades.forEach(function (x, i) { h += '<div class="muted" style="margin-top:6px"><button class="btn" style="padding:2px 10px;margin-inline-end:8px" data-del="' + i + '">🗑</button>' + (x.side === "buy" ? "🟢 Buy" : "🔴 Sell") + " " + f2(x.fill) + " ← " + f2(x.exit) + ' · <b style="direction:ltr;display:inline-block;color:' + (x.result < 0 ? "var(--red)" : "var(--grn)") + '">' + (x.result >= 0 ? "+" : "") + f2(x.result) + "€</b></div>"; });
   $("dayBox").innerHTML = h;
 }
@@ -494,8 +541,8 @@ function renderTrade() {
   }
   var buy = o.side === "buy", risk = Math.abs(o.fill - o.sl0), oneR = buy ? o.fill + risk : o.fill - risk;
   var g = p == null ? null : (buy ? p - o.fill : o.fill - p);
-  var h = '<div class="row" style="justify-content:space-between"><b style="font-size:18px;color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy" : "🔴 Sell") + " 0.01 · " + f2(o.fill) + "</b><span class=\"muted\">" + esc(o.at) + "</span></div>";
-  h += '<div style="margin:10px 0">' + (g == null ? '<span class="muted">نستناو السعر…</span>' : '<span class="pl ' + (g >= 0 ? "up" : "dn") + '">' + (g >= 0 ? "+" : "") + f2(g * EUR) + '€</span> <span class="muted">(' + (g >= 0 ? "+" : "") + f2(g) + "$ · تقريبي)</span>") + "</div>";
+  var h = '<div class="row" style="justify-content:space-between"><b style="font-size:18px;color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy" : "🔴 Sell") + " " + LOT() + " · " + f2(o.fill) + "</b><span class=\"muted\">" + esc(o.at) + "</span></div>";
+  h += '<div style="margin:10px 0">' + (g == null ? '<span class="muted">نستناو السعر…</span>' : '<span class="pl ' + (g >= 0 ? "up" : "dn") + '">' + (g >= 0 ? "+" : "") + f2(g * EURX()) + '€</span> <span class="muted">(' + (g >= 0 ? "+" : "") + f2(g) + "$ · تقريبي)</span>") + "</div>";
   h += '<div class="grid2"><div class="kv"><span>الستوب</span><b>' + f2(o.sl) + '</b></div><div class="kv"><span>الهدف</span><b>' + f2(o.tp) + '</b></div><div class="kv"><span>1R (طلّع الستوب)</span><b>' + f2(oneR) + "</b></div><div class=\"kv\"><span>تحريكات الستوب</span><b>" + o.moves + " / 3</b></div></div>";
   if (g != null && g >= risk && !(buy ? o.sl >= o.fill : o.sl <= o.fill)) h += '<div class="note ok">📍 وصلنا 1R! طلّع الستوب في MT5 لـ <b>' + f2(o.fill) + "</b> واضغط الزر تحت.</div>";
   h += '<label>بدّلت الستوب في MT5؟ اكتب الرقم الجديد</label><input id="slIn" inputmode="decimal" placeholder="' + f2(o.fill) + '"><button class="btn wide" style="margin-top:8px" id="slBtn">ثبّت الستوب الجديد</button><div id="slMsg"></div>';
@@ -542,16 +589,18 @@ document.addEventListener("click", function (ev) {
       saveDay(); clearForm(); notify("📌 الصفقة تسجّلت. ما فماش أوامر جداد حتى تتسكّر.", "trade"); render(); return;
     }
     if (!isFinite(ex)) { $("mMsg").innerHTML = '<div class="note bad">اكتب سعر الخروج.</div>'; return; }
-    var rs = Math.round((buyS ? ex - fe : fe - ex) * EUR * 100) / 100;
+    var rs = Math.round((buyS ? ex - fe : fe - ex) * EURX() * 100) / 100;
     dd.trades.push({ side: S.mSide, fill: fe, exit: ex, result: rs, at: "", out: rome().hhmm }); saveDay(); clearForm();
     notify("📒 تسجّلت: " + (rs >= 0 ? "+" : "") + f2(rs) + "€. المستطيل الجديد يتحسب من توّا.", ""); render(); return;
   }
   if (b.id === "exBtn") {
     var d3 = day(), o3 = d3.open, ex = numOf($("exIn").value); if (!o3 || !isFinite(ex)) return;
-    var res = (o3.side === "buy" ? ex - o3.fill : o3.fill - ex) * EUR;
+    var res = (o3.side === "buy" ? ex - o3.fill : o3.fill - ex) * EURX();
     d3.trades.push({ side: o3.side, fill: o3.fill, exit: ex, result: Math.round(res * 100) / 100, at: o3.at, out: rome().hhmm }); d3.open = null; saveDay(); clearForm();
     notify(res >= 0 ? "📒 تسجّلت: +" + f2(res) + "€. يعطيك الصحة!" : "📒 تسجّلت: " + f2(res) + "€. القاعدة: نسكّرو النهار ونرتاحو.", ""); render(); return;
   }
+  if (b.id === "botSave") { S.bot = $("botIn").value.trim(); sv("lite-bot", S.bot); $("botMsg").textContent = S.bot ? "✓ تحفظ" : "تفسخ"; S.src = ""; lastF = 0; refresh(true); return; }
+  if (b.dataset.tf) { S.tf = +b.dataset.tf; document.querySelectorAll("#tfSeg button").forEach(function (x) { x.classList.toggle("on", x === b); }); renderMkt(); return; }
   if (b.id === "keySave") { S.key = $("keyIn").value.trim(); sv("lite-key", S.key); $("keyMsg").textContent = S.key ? "✓ تحفظ" : "تفسخ"; refresh(true); return; }
   if (b.id === "calSave") {
     var c = numOf($("calIn").value);
@@ -597,8 +646,347 @@ function check() {
     if (buy ? p <= o.sl : p >= o.sl) once("sl" + o.fill, "الستوب تضرب تقريباً (" + f2(o.sl) + "). ثبّت في MT5 وسجّل الخروج.", "trade");
     if (buy ? p >= o.tp : p <= o.tp) once("tp" + o.fill, "🎯 الهدف " + f2(o.tp) + " تضرب تقريباً! الحمد لله. ثبّت وسجّل.", "trade");
   }
+  if (S.src === "bot" && m >= 600 && m < 20 * 60 + 5) {
+    var MKc = mkt(), op = MKc.rp && MKc.rp.open;
+    if (op) once("sx" + op.t, "🧭 إشارة هيكل تجريبية: " + (op.side > 0 ? "شراء Buy" : "بيع Sell") + " · درجة " + op.grade + ". افتح «السوق» تشوف الدخول والـ SL والـ TP.", "mkt");
+  }
   if (m >= 20 * 60 && m < 20 * 60 + 30 && !d.open) once("cancel", "✖ 20:00: احذف الأوامر اللي ما تفعّلتش في MT5.", "");
   if (m >= 21 * 60 + 45 && m < 22 * 60 + 30 && d.open) once("close", "⏰ سكّر الصفقة قبل 21:55.", "trade");
+}
+
+/* ===== SX: market-structure engine (shared by Sabaek Lite + bot) ===== */
+/* candles: [{t, o, h, l, c}] sorted, t = minutes (any monotonic clock); all closed */
+var SX = (function () {
+  function agg(C, tf) {
+    var out = [], cur = null;
+    C.forEach(function (c) {
+      var k = Math.floor(c.t / tf) * tf;
+      if (!cur || cur.t !== k) { cur = { t: k, o: c.o, h: c.h, l: c.l, c: c.c, n: 1 }; out.push(cur); }
+      else { cur.h = Math.max(cur.h, c.h); cur.l = Math.min(cur.l, c.l); cur.c = c.c; cur.n++; }
+    });
+    return out;
+  }
+  /* fractal swings: candle i is a swing high if its high is the max of i-k..i+k */
+  function swings(C, k) {
+    var S = [];
+    for (var i = k; i < C.length - k; i++) {
+      var hi = true, lo = true;
+      for (var j = i - k; j <= i + k; j++) {
+        if (j === i) continue;
+        if (C[j].h > C[i].h || (j > i && C[j].h === C[i].h)) hi = false;
+        if (C[j].l < C[i].l || (j > i && C[j].l === C[i].l)) lo = false;
+      }
+      if (hi) S.push({ i: i, t: C[i].t, p: C[i].h, type: "H", at: i + k });
+      if (lo) S.push({ i: i, t: C[i].t, p: C[i].l, type: "L", at: i + k });
+    }
+    /* label HH/LH/HL/LL against the previous swing of the same type */
+    var pH = null, pL = null;
+    S.forEach(function (s) {
+      if (s.type === "H") { s.lab = pH == null ? "H" : s.p > pH ? "HH" : "LH"; pH = s.p; }
+      else { s.lab = pL == null ? "L" : s.p > pL ? "HL" : "LL"; pL = s.p; }
+    });
+    return S;
+  }
+  /* walk candles; a close beyond the last confirmed swing = break.
+     BOS = with the current direction, CHoCH = against it (direction flips). */
+  function analyze(C, opt) {
+    opt = opt || {};
+    var k = opt.k || 2, buf = opt.buf == null ? 0.5 : opt.buf;
+    var S = swings(C, k), ev = [], dir = 0, si = 0, lastH = null, lastL = null, usedH = null, usedL = null;
+    var fakes = [];
+    for (var i = 0; i < C.length; i++) {
+      while (si < S.length && S[si].at <= i) { if (S[si].type === "H") lastH = S[si]; else lastL = S[si]; si++; }
+      var c = C[i];
+      if (lastH && lastH !== usedH && c.c > lastH.p + buf) {
+        ev.push({ i: i, t: c.t, kind: dir === 1 ? "BOS" : "CHoCH", dir: 1, lvl: lastH.p, from: lastL ? lastL.p : null, fromI: lastL ? lastL.i : null });
+        dir = 1; usedH = lastH;
+      } else if (lastL && lastL !== usedL && c.c < lastL.p - buf) {
+        ev.push({ i: i, t: c.t, kind: dir === -1 ? "BOS" : "CHoCH", dir: -1, lvl: lastL.p, from: lastH ? lastH.p : null, fromI: lastH ? lastH.i : null });
+        dir = -1; usedL = lastL;
+      } else if (lastH && lastH !== usedH && c.h > lastH.p + buf && c.c < lastH.p) fakes.push({ i: i, t: c.t, dir: 1, lvl: lastH.p });
+      else if (lastL && lastL !== usedL && c.l < lastL.p - buf && c.c > lastL.p) fakes.push({ i: i, t: c.t, dir: -1, lvl: lastL.p });
+    }
+    /* zones: confirmed swings with how many times price came back (±tol) before breaking */
+    var tol = opt.tol || 2.5, zones = [];
+    S.forEach(function (s) {
+      var n = 1, broken = false, isH = s.type === "H";
+      for (var j = s.at + 1; j < C.length; j++) {
+        var c = C[j];
+        if (isH ? c.c > s.p + buf : c.c < s.p - buf) { broken = j; break; }
+        if (isH ? c.h >= s.p - tol : c.l <= s.p + tol) { if (!(isH ? C[j - 1].h >= s.p - tol : C[j - 1].l <= s.p + tol)) n++; }
+      }
+      zones.push({ p: s.p, type: isH ? "R" : "S", n: n, broken: broken, i: s.i, t: s.t, lab: s.lab });
+    });
+    return { swings: S, events: ev, fakes: fakes, dir: dir, lastH: lastH, lastL: lastL, zones: zones };
+  }
+  function body(c) { return Math.abs(c.c - c.o); }
+  /* bullish (side 1) / bearish (-1) confirmation candle at index i */
+  function confirm(C, i, side) {
+    var c = C[i], p = C[i - 1]; if (!c || !p) return "";
+    var b = body(c), rng = c.h - c.l || 0.01, lw = Math.min(c.o, c.c) - c.l, uw = c.h - Math.max(c.o, c.c);
+    if (side > 0) {
+      if (c.c > c.o && p.c < p.o && c.c >= p.o && c.o <= p.c + 0.3) return "engulf";
+      if (lw >= 2 * b && lw >= rng * 0.5 && c.c >= c.l + rng * 0.6) return "hammer";
+      if (c.c > c.o && b >= rng * 0.6 && c.c > p.h) return "strong";
+    } else {
+      if (c.c < c.o && p.c > p.o && c.c <= p.o && c.o >= p.c - 0.3) return "engulf";
+      if (uw >= 2 * b && uw >= rng * 0.5 && c.c <= c.h - rng * 0.6) return "star";
+      if (c.c < c.o && b >= rng * 0.6 && c.c < p.l) return "strong";
+    }
+    return "";
+  }
+  /* setup at the LAST candle of C (it just closed).
+     opt: k, minR, maxR, conf(bool), mode:"hl"|"retest"|"both" */
+  function setup(C, opt, A) {
+    opt = opt || {}; A = A || analyze(C, opt);
+    var n = C.length - 1, k = opt.k || 2; if (n < 10 || !A.dir) return null;
+    var side = A.dir, ev = A.events[A.events.length - 1];
+    var c = C[n], why = [], sl = null, kind = "";
+    var mode = opt.mode || "both";
+    /* (a) a new HL (up) / LH (down) swing just got confirmed at this candle */
+    var s = A.swings.filter(function (x) { return x.at === n; })[0];
+    if ((mode === "hl" || mode === "both") && s) {
+      if (side > 0 && s.lab === "HL" && s.i > ev.i - 1) { kind = "HL"; sl = s.p; }
+      if (side < 0 && s.lab === "LH" && s.i > ev.i - 1) { kind = "LH"; sl = s.p; }
+    }
+    /* (b) pull back to the broken level and bounce */
+    if (!kind && (mode === "retest" || mode === "both") && n - ev.i >= 2 && n - ev.i <= (opt.retestWin || 24)) {
+      var tol = opt.tol || 2.5, lo = 1e9, hi = -1e9;
+      for (var j = ev.i + 1; j <= n; j++) { lo = Math.min(lo, C[j].l); hi = Math.max(hi, C[j].h); }
+      if (side > 0 && C[n].l <= ev.lvl + tol && C[n].c > ev.lvl && lo >= ev.lvl - tol * 2) { kind = "retest"; sl = Math.min(lo, C[n].l); }
+      if (side < 0 && C[n].h >= ev.lvl - tol && C[n].c < ev.lvl && hi <= ev.lvl + tol * 2) { kind = "retest"; sl = Math.max(hi, C[n].h); }
+    }
+    if (!kind) return null;
+    var cf = confirm(C, n, side);
+    if (opt.conf && !cf) return null;
+    var entry = c.c, slp = side > 0 ? sl - (opt.slBuf || 2) : sl + (opt.slBuf || 2);
+    var R = Math.abs(entry - slp);
+    if (R < (opt.minR || 6)) { R = opt.minR || 6; slp = side > 0 ? entry - R : entry + R; }
+    if (R > (opt.maxR || 25)) return null;
+    return { side: side, entry: entry, sl: slp, tp: entry + side * R * (opt.rr || 2), R: R, kind: kind, conf: cf, ev: ev, i: n, t: c.t };
+  }
+  function dirOf(C, k) { return C.length > 2 * k + 3 ? analyze(C, { k: k }).dir : 0; }
+  /* THE live rule (tested): M5 swings k=3, setup HL/LH or retest, only with the H1 structure.
+     all = M5 candles incl. the forming one at the end (closedOnly=false) */
+  var RULE = { k: 3 };
+  function read(all, closedOnly) {
+    var closed = closedOnly ? all : all.slice(0, -1);
+    if (closed.length < 40) return null;
+    var m5 = closed.slice(-300), lastT = closed[closed.length - 1].t + 5;
+    var c15 = agg(closed, 15).filter(function (c) { return c.t + 15 <= lastT; }).slice(-200);
+    var c60 = agg(closed, 60).filter(function (c) { return c.t + 60 <= lastT; }).slice(-80);
+    var A5 = analyze(m5, RULE), A15 = analyze(c15, { k: 2 }), A60 = analyze(c60, { k: 2 });
+    var sig = setup(m5, RULE, A5);
+    if (sig && A60.dir !== sig.side) sig = null;
+    if (sig) sig.grade = sig.conf && A15.dir === sig.side ? "A" : "B";
+    return { m5: m5, c15: c15, c60: c60, A5: A5, A15: A15, A60: A60, sig: sig, lastT: lastT };
+  }
+  /* replay one day exactly like the bot: signals 10:00–20:00, one at a time, BE at 1R, close 21:45,
+     stop after a losing signal or 4 signals. all = M5 candles (closed), day0 = day*1440 */
+  function replay(all, day0, nowT) {
+    var out = [], cur = null, i0 = 0;
+    for (var i = 0; i < all.length; i++) if (all[i].t >= day0) { i0 = i; break; }
+    if (!all.length || all[all.length - 1].t < day0) return { list: out, open: null };
+    for (var j = Math.max(i0, 40); j < all.length; j++) {
+      var c = all[j]; if (c.t + 5 > nowT) break;
+      var m = (c.t + 5) - day0;
+      if (cur) {
+        if (c.t - day0 >= 1305) { fin(c.o, "21:45"); }
+        else {
+          if (cur.be) cur.sl = cur.entry;
+          if (cur.side > 0 ? c.l <= cur.sl : c.h >= cur.sl) fin(cur.sl, cur.be ? "BE" : "SL");
+          else if (cur.side > 0 ? c.h >= cur.tp : c.l <= cur.tp) fin(cur.tp, "TP");
+          else if (!cur.be && (cur.side > 0 ? c.h >= cur.entry + cur.R : c.l <= cur.entry - cur.R)) cur.be = 1;
+        }
+      }
+      var stop = out.some(function (x) { return x.r != null && x.r < -0.05; }) || out.length >= 4;
+      if (!cur && !stop && m >= 600 && m < 1200) {
+        var R = read(all.slice(0, j + 1), true);
+        if (R && R.sig) { cur = { side: R.sig.side, entry: R.sig.entry, sl: R.sig.sl, sl0: R.sig.sl, tp: R.sig.tp, R: R.sig.R, be: 0, t: R.sig.t, grade: R.sig.grade, kind: R.sig.kind, conf: R.sig.conf, r: null }; out.push(cur); }
+      }
+    }
+    function fin(px, why) { cur.exit = px; cur.why = why; cur.r = (px - cur.entry) * cur.side / cur.R; cur = null; }
+    return { list: out, open: cur };
+  }
+  /* backtest over many days. rows {d, m, t, o, h, l, c} (weekdays only). Results at a FIXED lot (eurPer$ per 1$). */
+  function sim(rows, eurPer) {
+    var days = {}, res = { n: 0, w: 0, l: 0, be: 0, eq: 0, peak: 0, dd: 0, gw: 0, gl: 0, R: 0, days: [] };
+    rows.forEach(function (c) { days[c.d] = 1; });
+    Object.keys(days).sort().forEach(function (d, k) {
+      if (k === 0) return;                                  /* first day only warms up the structure */
+      var d0 = Math.round(Date.parse(d + "T00:00:00Z") / 864e5) * 1440;
+      var part = rows.filter(function (c) { return c.t < d0 + 1440 && c.t >= d0 - 4 * 1440; });
+      var rp = replay(part, d0, d0 + 1440), de = 0;
+      rp.list.forEach(function (x) {
+        if (x.r == null) return;
+        var e = x.r * x.R * eurPer - 0.06; x.eur = e; de += e; res.n++; res.eq += e; res.R += x.r;
+        if (x.r > 0.05) { res.w++; res.gw += e; } else if (x.r < -0.05) { res.l++; res.gl -= e; } else res.be++;
+        res.peak = Math.max(res.peak, res.eq); res.dd = Math.max(res.dd, res.peak - res.eq);
+      });
+      res.days.push({ d: d, list: rp.list, eur: de });
+    });
+    res.pf = res.gl > 0 ? res.gw / res.gl : null; res.wr = res.n ? res.w / res.n : 0;
+    return res;
+  }
+  return { agg: agg, swings: swings, analyze: analyze, confirm: confirm, setup: setup, dirOf: dirOf, read: read, replay: replay, sim: sim };
+})();
+
+/* ---------- 📈 market structure (same rule as the bot) ---------- */
+var MK = null;
+function mkt() {
+  if (MK && MK.at === S.feedAt && MK.n === S.m5.length) return MK;
+  var all = S.m5; MK = { at: S.feedAt, n: all.length, R: null, rp: null };
+  if (all.length < 45) return MK;
+  MK.R = SX.read(all, false);
+  var t = rome(), closed = all.slice(0, -1);
+  MK.rp = SX.replay(closed, t.day * 1440, closed.length ? closed[closed.length - 1].t + 5 : 0);
+  return MK;
+}
+var DIRT = { "1": ["طالع", "up", "⬆️"], "-1": ["هابط", "dn", "⬇️"], "0": ["ما فماش", "nt", "↔️"] };
+function L(x) { return '<bdi dir="ltr">' + x + "</bdi>"; }
+function dirTag(d) { var x = DIRT[String(d || 0)]; return '<span class="tag ' + x[1] + '">' + x[2] + " " + x[0] + "</span>"; }
+function lastLabs(A, n) { return A.swings.slice(-n).map(function (s) { return '<b class="' + (s.lab === "HH" || s.lab === "HL" ? "up" : s.lab === "LH" || s.lab === "LL" ? "dn" : "") + '">' + s.lab + "</b>"; }).join(" ← "); }
+var KINDT = { HL: "قاع فوق قاع (HL)", LH: "قمّة تحت قمّة (LH)", retest: "رجع للكسرة ومسكها" };
+var CONFT = { engulf: "شمعة تبلع اللي قبلها", hammer: "مطرقة", star: "نجمة (فتيلة فوق)", strong: "شمعة قوية" };
+
+function renderMkt() {
+  if (!$("mktChart")) return;
+  var M = mkt(), R = M.R;
+  if (!R) { var w = S.src === "bot" ? "الشمعات مازالت ما كملتش…" : "🤖 يلزم البوت باش تخدم القراية المباشرة (شوف الإعدادات)."; $("mktChart").textContent = w; $("mktRead").textContent = w; $("mktSig").textContent = "—"; return; }
+  mktChart(R); mktRead(R); mktSig(M);
+}
+function mktChart(R) {
+  var tf = S.tf, all = S.m5, C, A;
+  if (tf === 5) { C = all.slice(-72); A = SX.analyze(all.slice(-300), { k: 3 }); }
+  else { var g = SX.agg(all, tf); C = g.slice(tf === 15 ? -64 : -48); A = SX.analyze(g.slice(0, -1).slice(tf === 15 ? -200 : -80), { k: 2 }); }
+  if (C.length < 5) { $("mktChart").textContent = "…"; return; }
+  var W = 340, H = 210, padR = 46, t0 = C[0].t, t1 = C[C.length - 1].t + tf;
+  var hi = -1e9, lo = 1e9; C.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
+  var pad = (hi - lo) * 0.1 + 1; hi += pad; lo -= pad;
+  function X(t) { return (t - t0) / (t1 - t0) * (W - padR); }
+  function Y(v) { return (hi - v) / (hi - lo) * H; }
+  function inY(v) { return v < hi && v > lo; }
+  var s = '<svg viewBox="0 0 ' + W + " " + (H + 16) + '" width="100%" style="direction:ltr">';
+  /* round numbers + yesterday high/low */
+  var b25 = Math.floor((lo + S.off) / 25) * 25;
+  for (var v = b25; v <= hi + S.off; v += 25) { var y0 = Y(v - S.off); if (inY(v - S.off)) s += '<line x1="0" x2="' + (W - padR) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#e8c266" stroke-opacity=".25"/><text x="' + (W - padR + 3) + '" y="' + (y0 + 3) + '" fill="#e8c266" fill-opacity=".6" font-size="8">' + v + "</text>"; }
+  levels().filter(function (l) { return l.k === "y" && inY(l.v - S.off); }).forEach(function (l) { var yy = Y(l.v - S.off); s += '<line x1="0" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="#b48cff" stroke-dasharray="2 4"/><text x="' + (W - padR + 3) + '" y="' + (yy + 3) + '" fill="#b48cff" font-size="8">' + (l.n === "قمّة البارح" ? "Y-H" : "Y-L") + "</text>"; });
+  /* zones: unbroken swings touched 2+ times */
+  A.zones.filter(function (z) { return !z.broken && z.n >= 2 && inY(z.p) && z.t >= t0 - 3 * 60; }).slice(-6).forEach(function (z) {
+    var col = z.type === "S" ? "#3ccf8e" : "#ff6b6b", yy = Y(z.p), x0 = Math.max(0, X(z.t));
+    s += '<line x1="' + x0 + '" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + col + '" stroke-dasharray="6 4" stroke-opacity=".8"/><text x="' + (W - padR + 3) + '" y="' + (yy + 3) + '" fill="' + col + '" font-size="8">' + (z.type === "S" ? "S" : "R") + "×" + z.n + "</text>";
+  });
+  /* candles */
+  var cw = Math.max(1.5, (W - padR) / C.length * 0.66);
+  C.forEach(function (c) {
+    var up = c.c >= c.o, col = up ? "#3ccf8e" : "#ff6b6b", x = X(c.t + tf / 2);
+    s += '<line x1="' + x + '" x2="' + x + '" y1="' + Y(c.h) + '" y2="' + Y(c.l) + '" stroke="' + col + '"/>';
+    var a = Y(Math.max(c.o, c.c)), z = Y(Math.min(c.o, c.c));
+    s += '<rect x="' + (x - cw / 2) + '" y="' + a + '" width="' + cw + '" height="' + Math.max(1, z - a) + '" fill="' + col + '"/>';
+  });
+  /* swing labels */
+  A.swings.filter(function (w) { return w.t >= t0 && w.lab.length === 2; }).forEach(function (w) {
+    var x = X(w.t + tf / 2), up = w.type === "H", good = w.lab === "HH" || w.lab === "HL";
+    s += '<text x="' + x + '" y="' + (up ? Y(w.p) - 4 : Y(w.p) + 10) + '" fill="' + (good ? "#3ccf8e" : "#ff6b6b") + '" font-size="8" font-weight="700" text-anchor="middle">' + w.lab + "</text>";
+  });
+  /* BOS / CHoCH */
+  A.events.filter(function (e) { return e.t >= t0; }).slice(-4).forEach(function (e) {
+    var sw = A.swings.filter(function (w) { return w.p === e.lvl; }).pop(), xa = sw ? Math.max(0, X(sw.t + tf / 2)) : Math.max(0, X(e.t) - 30), xb = X(e.t + tf / 2), yy = Y(e.lvl);
+    if (!inY(e.lvl)) return;
+    var col = e.kind === "CHoCH" ? "#e8c266" : "#9fb4ff";
+    s += '<line x1="' + xa + '" x2="' + xb + '" y1="' + yy + '" y2="' + yy + '" stroke="' + col + '" stroke-width="1.2"/><text x="' + ((xa + xb) / 2) + '" y="' + (yy + (e.dir > 0 ? -3 : 9)) + '" fill="' + col + '" font-size="8" text-anchor="middle">' + e.kind + "</text>";
+  });
+  /* active structure signal */
+  var M = mkt(), op = M.rp && M.rp.open;
+  if (op && tf === 5) [[op.entry, "#e8c266", "IN"], [op.sl, "#ff6b6b", "SL"], [op.tp, "#3ccf8e", "TP"]].forEach(function (q) { if (!inY(q[0])) return; var yy = Y(q[0]); s += '<line x1="' + X(op.t) + '" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '" stroke="' + q[1] + '" stroke-width="1.3"/><text x="' + (W - padR + 3) + '" y="' + (yy + 3) + '" fill="' + q[1] + '" font-size="8">' + q[2] + "</text>"; });
+  /* price */
+  var last = C[C.length - 1].c, yp = Y(last);
+  s += '<line x1="0" x2="' + (W - padR) + '" y1="' + yp + '" y2="' + yp + '" stroke="#e8c266" stroke-width=".8" stroke-dasharray="1 2"/><rect x="' + (W - padR + 1) + '" y="' + (yp - 7) + '" width="' + (padR - 1) + '" height="13" rx="3" fill="#e8c266"/><text x="' + (W - padR + 3) + '" y="' + (yp + 3) + '" fill="#1a1205" font-size="9" font-weight="700">' + f2(mt5(last)) + "</text>";
+  /* time axis */
+  var step = tf === 5 ? 60 : tf === 15 ? 240 : 720;
+  for (var tt = Math.ceil(t0 / step) * step; tt < t1; tt += step) s += '<text x="' + X(tt) + '" y="' + (H + 12) + '" fill="#9a9380" font-size="8" text-anchor="middle">' + hm(tt % 1440) + "</text>";
+  $("mktChart").innerHTML = s + "</svg>";
+}
+function mktRead(R) {
+  var p = S.m5[S.m5.length - 1].c, h = "";
+  h += '<div class="trow"><span>الساعة (H1)</span><span>' + dirTag(R.A60.dir) + "</span></div>";
+  h += '<div class="trow"><span>15 دقيقة</span><span>' + dirTag(R.A15.dir) + " <small>" + lastLabs(R.A15, 4) + "</small></span></div>";
+  h += '<div class="trow"><span>5 دقايق</span><span>' + dirTag(R.A5.dir) + " <small>" + lastLabs(R.A5, 4) + "</small></span></div>";
+  var e = R.A15.events[R.A15.events.length - 1];
+  if (e) h += '<div class="note ' + (e.kind === "CHoCH" ? "warn" : "ok") + '">' + (e.kind === "CHoCH" ? "🔄 <b>تبدّل الاتجاه</b>: " : "➡️ <b>كسر مع الاتجاه</b>: ") + (e.dir > 0 ? "سكّر فوق القمّة " : "سكّر تحت القاع ") + "<b>" + f2(mt5(e.lvl)) + "</b> على " + hm(e.t % 1440) + " (15د).</div>";
+  var z = R.A15.zones.filter(function (x) { return !x.broken && x.n >= 2; });
+  var res = z.filter(function (x) { return x.type === "R" && x.p > p; }).sort(function (a, b) { return a.p - b.p; })[0];
+  var sup = z.filter(function (x) { return x.type === "S" && x.p < p; }).sort(function (a, b) { return b.p - a.p; })[0];
+  if (res) h += '<div class="trow"><span>🧱 مقاومة قدّامو <small class="muted">' + res.n + " لمسات · بعيدة " + L(f0(res.p - p) + "$") + '</small></span><b class="dn">' + f2(mt5(res.p)) + "</b></div>";
+  if (sup) h += '<div class="trow"><span>🧱 دعم تحتو <small class="muted">' + sup.n + " لمسات · بعيد " + L(f0(p - sup.p) + "$") + '</small></span><b class="up">' + f2(mt5(sup.p)) + "</b></div>";
+  var fk = R.A15.fakes[R.A15.fakes.length - 1];
+  if (fk && R.lastT - fk.t <= 120) h += '<div class="note warn">🪤 <b>كسرة كاذبة</b> على ' + f2(mt5(fk.lvl)) + " (" + hm(fk.t % 1440) + "): " + (fk.dir > 0 ? "فات بالفتيلة وسكّر تحتها." : "كسر بالفتيلة وسكّر فوقها.") + "</div>";
+  /* one-line summary */
+  var H1 = R.A60.dir, M15 = R.A15.dir, sum;
+  if (H1 && H1 === M15) sum = (H1 > 0 ? "الكل طالع: نلوّجو على <b>شراء</b> كي يرجع ويعمل HL" : "الكل هابط: نلوّجو على <b>بيع</b> كي يطلع ويعمل LH") + (H1 > 0 && sup ? " حذا " + f2(mt5(sup.p)) : H1 < 0 && res ? " حذا " + f2(mt5(res.p)) : "") + ".";
+  else if (H1 && M15) sum = "الساعة " + DIRT[String(H1)][0] + " أما 15د " + DIRT[String(M15)][0] + ": هذا <b>رجوع/تصحيح</b>. نستناو الهيكل يرجع مع الساعة قبل ما ندخلو.";
+  else sum = "الهيكل موش واضح: السوق يدور. نستناو كسر واضح.";
+  h += '<div class="note" style="background:var(--card2);border:1px solid var(--line)">🧭 ' + sum + "</div>";
+  $("mktRead").innerHTML = h;
+}
+function mktSig(M) {
+  var rp = M.rp, t = rome(), h = "";
+  if (!rp || !rp.list.length) {
+    h = '<div class="muted">' + (t.wd < 1 || t.wd > 5 ? "ويكاند." : t.mins < 600 ? "الإشارات من 10:00 لـ 20:00." : "ما فماش إشارة اليوم لتوّا.") + "</div>";
+  } else rp.list.forEach(function (x) {
+    var buy = x.side > 0, res = x.r == null ? '<span class="tag nt">⏳ مفتوحة</span>' : x.why === "TP" ? '<span class="tag up">🎯 ' + L("+2R") + "</span>" : x.why === "SL" ? '<span class="tag dn">🛑 ' + L("−1R") + "</span>" : x.why === "BE" ? '<span class="tag nt">✔ تعادل</span>' : '<span class="tag nt">' + x.why + " " + L(x.r.toFixed(1) + "R") + "</span>";
+    h += '<div class="order ' + (buy ? "buy" : "sell") + '"><div class="hd"><b style="color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy" : "🔴 Sell") + " · درجة " + x.grade + '</b><span class="muted">' + hm((x.t + 5) % 1440) + " " + res + "</span></div>" +
+      '<div class="muted">' + (KINDT[x.kind] || x.kind) + (x.conf ? " + " + CONFT[x.conf] : "") + "</div>" +
+      '<div class="nums" style="margin-top:6px"><div><span>الدخول</span><b>' + f2(mt5(x.entry)) + "</b></div><div><span>SL (" + f0(x.R) + "$)</span><b>" + f2(mt5(x.sl0)) + "</b></div><div><span>TP</span><b>" + f2(mt5(x.tp)) + "</b></div></div>" +
+      '<div class="muted" style="margin-top:6px">لوت ' + LOT() + " · الخطر ≈ " + L(f2(x.R * EURX()) + "€") + (x.r == null && !x.be ? " · 1R على " + L(f2(mt5(x.entry + x.side * x.R))) : "") + "</div></div>";
+  });
+  h += '<div class="note warn" style="margin-top:8px">تجريبي: جرّبناه على 13 نهار برك (' + L("+96€") + ' بلوت 0.01). نتبّعوه أسبوعين قبل ما نثقو فيه. نفس الإشارات تجيك في تيليغرام.</div>';
+  $("mktSig").innerHTML = h;
+}
+
+/* ---------- 🧭 structure vs box (simulator) ---------- */
+var HIST5 = null;
+function hist5Load() {
+  if (!HIST5) { var c = ld("lite-hist5", null); if (c && c.rows) HIST5 = c; }
+  if (HIST5 && Date.now() - HIST5.at < 6 * 3600000) return Promise.resolve(HIST5);
+  $("simMsg").textContent = "⏳ نجيب شمعات 5 دقايق (طلب واحد)…";
+  return td("time_series?symbol=XAU/USD&interval=5min&outputsize=5000&timezone=Europe/Rome&order=ASC").then(function (j) {
+    var rows = (j.values || []).map(function (v) { var dt = v.datetime; return [dt.slice(0, 10), +dt.slice(11, 13) * 60 + +dt.slice(14, 16), +(+v.open).toFixed(2), +(+v.high).toFixed(2), +(+v.low).toFixed(2), +(+v.close).toFixed(2)]; });
+    if (!rows.length) throw new Error("ما جاتش شمعات");
+    HIST5 = { at: Date.now(), rows: rows }; try { sv("lite-hist5", HIST5); } catch (e) {} return HIST5;
+  });
+}
+function sxCompare() {
+  var rows = HIST5.rows.map(function (r) { return { d: r[0], m: r[1], t: Math.round(Date.parse(r[0] + "T00:00:00Z") / 864e5) * 1440 + r[1], o: r[2], h: r[3], l: r[4], c: r[5] }; })
+    .filter(function (c) { var w = new Date(c.d + "T12:00:00Z").getUTCDay(); return w >= 1 && w <= 5; });
+  var SXR = SX.sim(rows, EUR), days = SXR.days.map(function (d) { return d.d; });
+  var cur = { trend: "day", sr: true, gap: 3, be: true, one: false, sr3: false, lvl: false, atr: 0 };
+  function boxOn(extra) {
+    var B = simRun(histCandles(), Object.assign({}, cur, extra || {}), 0), eq = 0, n = 0, w = 0, gw = 0, gl = 0, pk = 0, dd = 0;
+    B.days.filter(function (x) { return days.indexOf(x.d) >= 0; }).forEach(function (x) { x.trades.forEach(function (t) { eq += t.eur; n++; if (t.usd > 0.5) { w++; gw += t.eur; } else if (t.usd < -0.5) gl -= t.eur; pk = Math.max(pk, eq); dd = Math.max(dd, pk - eq); }); });
+    return { n: n, wr: n ? w / n : 0, pf: gl ? gw / gl : null, eq: eq, dd: dd };
+  }
+  var rowsT = [["📦 الصندوق (القاعدة توّا)", boxOn()], ["📦 الصندوق · أمر واحد", boxOn({ one: true })], ["🧭 الهيكل (تجريبي)", { n: SXR.n, wr: SXR.wr, pf: SXR.pf, eq: SXR.eq, dd: SXR.dd }]];
+  var h = '<div class="card"><h2>🧭 الهيكل ضد الصندوق · ' + days.length + ' نهار (نفس النهارات)</h2><table class="simt"><tr><th>الطريقة</th><th>صفقات</th><th>ربح%</th><th>PF</th><th>هبوط</th><th>الصافي</th></tr>';
+  rowsT.forEach(function (r) { var R = r[1]; h += '<tr><td style="text-align:right">' + r[0] + "</td><td>" + R.n + "</td><td>" + Math.round(R.wr * 100) + "</td><td>" + (R.pf == null ? "—" : f2(R.pf)) + "</td><td>−" + f0(R.dd) + "</td><td>" + eu(R.eq) + "</td></tr>"; });
+  h += '</table><div class="muted" style="margin-top:6px">الكل بلوت 0.01 وبعد الرسوم. الهيكل: SL على القاع/القمّة (6–25$)، TP = 2R، SL للدخول في 1R، إشارة وحدة في المرة، ونسكّرو بعد خسارة.</div>';
+  h += '<div class="note warn" style="margin-top:8px">النهارات قليلة (شمعات 5 دقايق = 3 أسابيع برك). ما نبدّلو حتى قاعدة قبل ما نتبّعو الهيكل أسبوعين في الحقيقة.</div></div>';
+  h += '<div class="card"><h2>📅 إشارات الهيكل نهار بنهار</h2>';
+  SXR.days.slice().reverse().forEach(function (d) {
+    var L = d.list.filter(function (x) { return x.r != null; });
+    h += "<details><summary><span>" + d.d.slice(8, 10) + "/" + d.d.slice(5, 7) + ' <span class="muted">· ' + (L.length ? L.length + " إشارة" : "ما فماش") + "</span></span>" + (L.length ? eu(d.eur) : "") + "</summary>";
+    L.forEach(function (x) { h += '<div class="muted" style="margin:4px 0">' + (x.side > 0 ? "🟢 Buy " : "🔴 Sell ") + hm((x.t + 5) % 1440) + " · " + f2(x.entry) + " ← " + f2(x.exit) + " · " + ({ TP: "🎯 TP", SL: "SL", BE: "تعادل", "21:45": "21:45" }[x.why] || x.why) + " · " + eu(x.eur) + "</div>"; });
+    h += "</details>";
+  });
+  $("simOut").innerHTML = h + "</div>";
+}
+function sxGo() {
+  if (!S.key) { $("simMsg").textContent = "🔑 حطّ مفتاح Twelve Data في الإعدادات."; return; }
+  histLoad(false).then(hist5Load).then(function () {
+    var a = HIST5.rows[0], b = HIST5.rows[HIST5.rows.length - 1];
+    $("simMsg").textContent = "✅ شمعات 5 دقايق من " + a[0].slice(8) + "/" + a[0].slice(5, 7) + " لـ " + b[0].slice(8) + "/" + b[0].slice(5, 7) + ".";
+    setTimeout(sxCompare, 20);
+  }).catch(function (e) { $("simMsg").textContent = "⚠️ " + e.message; });
 }
 
 /* ---------- simulator (same rules as plan(), replayed day by day) ---------- */
@@ -779,16 +1167,27 @@ function simGo(cmp) {
 }
 $("simRun").addEventListener("click", function () { simGo(false); });
 $("simCmp").addEventListener("click", function () { simGo(true); });
+$("simSx").addEventListener("click", sxGo);
 
 /* ---------- loop ---------- */
-var lastP = 0, lastC = 0;
+var lastP = 0, lastC = 0, lastF = 0;
 function refresh(force) {
-  if (!S.key || document.visibilityState === "hidden" || (!marketOpen() && !force)) { render(); return; }
+  if (document.visibilityState === "hidden" || (!marketOpen() && !force)) { render(); return; }
   var now = Date.now();
+  if (S.bot && (force || now - lastF > 60000)) {
+    lastF = now;
+    loadFeed().catch(function (e) { S.feedErr = e.message || "ما جاوبش"; if (S.src === "bot") S.src = ""; tdRefresh(true); render(); });
+    return;
+  }
+  if (!S.bot || S.src !== "bot") tdRefresh(force);
+}
+function tdRefresh(force) {
+  if (!S.key) { render(); return; }
+  var now = Date.now(); S.src = "td";
   if (force || now - lastP > 60000) { lastP = now; loadPrice(); }
   if (force || now - lastC > 10 * 60000 || (rome().mins % 15 === 0 && now - lastC > 60000)) { lastC = now; loadCandles(); }
 }
-$("keyIn").value = S.key;
+$("keyIn").value = S.key; $("botIn").value = S.bot;
 document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") refresh(true); });
 setInterval(function () { refresh(false); check(); }, 15000);
 setInterval(render, 30000);
