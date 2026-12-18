@@ -113,6 +113,48 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
 .rcwrap{border:1px solid rgba(212,175,55,.3);border-radius:12px;overflow:hidden}#rCan{display:block;touch-action:none}
 .rmac{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px dashed rgba(212,175,55,.16)}.rmv{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:14px}.rgold{font-size:12px;border-radius:8px;padding:1px 8px;background:#0b0906}
 .kvlist .lv.me{background:rgba(232,194,102,.08);border-radius:8px;padding:6px 8px;color:var(--tx)}.kvlist .lv i{font-style:normal}
+
+/* ===== 🕌 يوسف ===== */
+nav button.ynav{flex:1.15;position:relative;margin-top:-22px}
+nav button.ynav .yfab{display:flex;align-items:center;justify-content:center;width:58px;height:58px;margin:0 auto 1px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#163a2b,#06130d 70%);border:2px solid #d4af37;box-shadow:0 0 18px rgba(212,175,55,.45),0 6px 16px rgba(0,0,0,.6)}
+nav button.ynav{color:#f5d37a}
+nav button.ynav .ydot{position:absolute;top:2px;left:calc(50% + 14px);width:12px;height:12px;border-radius:50%;background:#ff5a4f;border:2px solid #0a0b0f}
+.ydot[hidden]{display:none!important}
+.yemb .yring{transform-origin:50px 50px}.yemb.spin .yring{animation:yspin 12s linear infinite}
+@keyframes yspin{to{transform:rotate(360deg)}}
+.yhome{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:linear-gradient(135deg,#0d2219,#08120d);border:1px solid rgba(212,175,55,.45);border-radius:18px;padding:8px 12px;color:#f3e6c4;font:inherit;cursor:pointer;margin-bottom:12px;box-shadow:0 0 16px rgba(212,175,55,.12)}
+.yhome .yhtx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.yhome .yhtx span{color:#a9b8a8;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.yhome>i{font-style:normal;color:#d4af37;font-size:22px}
+.yus{position:fixed;inset:0;z-index:44;overflow-y:auto;-webkit-overflow-scrolling:touch;color:#f3e6c4;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(env(safe-area-inset-bottom) + 30px);
+ background:radial-gradient(110% 70% at 50% 0%,#123526 0%,#07150f 55%,#030806 100%)}
+.yus:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cg fill='none' stroke='%23d4af37' stroke-width='1'%3E%3Crect x='15' y='15' width='30' height='30'/%3E%3Crect x='15' y='15' width='30' height='30' transform='rotate(45 30 30)'/%3E%3C/g%3E%3C/svg%3E")}
+.yus h2{color:#e9c46a;font-size:15px;margin:0 0 8px}.yus .muted{color:#94ab9c}
+.ytop{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;position:relative}
+.yhead{display:flex;align-items:center;gap:14px;margin:4px 0 10px;position:relative}
+.yname{font-size:34px;font-weight:800;line-height:1.1;font-family:"Amiri","Geeza Pro",serif;background:linear-gradient(180deg,#fff3c9,#e2b84f 55%,#a87a22);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ytag{color:#c9b27a;font-size:12px}.ysub{color:#94ab9c;font-size:11px;margin-top:3px}
+.ypill{display:inline-block;margin-top:6px;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;border:1px solid}
+.ypill.on{background:rgba(60,207,142,.13);border-color:rgba(60,207,142,.6);color:#5fe0a5;animation:ypulse 2.4s ease-in-out infinite}
+.ypill.sleep{background:rgba(120,130,160,.12);border-color:rgba(150,160,190,.4);color:#b9c1d9}.ypill.warn{background:rgba(255,190,80,.12);border-color:rgba(255,190,80,.5);color:#ffc768}
+@keyframes ypulse{50%{box-shadow:0 0 14px rgba(60,207,142,.45)}}
+.yverse{text-align:center;font-family:"Amiri","Scheherazade New","Geeza Pro",serif;font-size:21px;line-height:1.9;color:#f5d37a;text-shadow:0 0 16px rgba(212,175,55,.3);margin:2px 0 12px;position:relative}.yverse span{display:block;font-size:11px;color:#94ab9c;font-family:inherit}
+.yc{background:linear-gradient(180deg,rgba(18,44,33,.92),rgba(8,20,14,.92));border:1px solid rgba(212,175,55,.32);border-radius:18px;padding:13px;margin-bottom:12px;position:relative;box-shadow:inset 0 1px 0 rgba(255,230,160,.05)}
+.ycan{border:1px solid rgba(212,175,55,.25);border-radius:12px;overflow:hidden;background:#04100b}#yCan{display:block}
+.ycap{min-height:40px;margin-top:8px;font-size:14px;line-height:1.7;color:#f3e6c4}
+.ysm{padding:5px 10px!important;font-size:13px!important}
+.yus .btn{background:#0c1f17;border-color:rgba(212,175,55,.35);color:#f3e6c4}.yus .btn.ygo{background:linear-gradient(135deg,#ffe9a6,#c9962f);color:#1a1205;border:0;font-weight:700}
+.ylv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(212,175,55,.14)}.ylv b{direction:ltr;display:inline-block;font-size:16px}
+.ylv.r b{color:#ff8a7a}.ylv.s b{color:#5fe0a5}.ylv.hot b{color:#f5d37a;text-shadow:0 0 10px rgba(245,211,122,.5)}
+.ylvr{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;color:#c9b27a;min-width:110px}
+.ybar{width:100px;height:7px;border-radius:99px;background:#04100b;border:1px solid rgba(212,175,55,.25);overflow:hidden}.ybar i{display:block;height:100%;background:linear-gradient(90deg,#5c4410,#f5d37a)}
+.ymini{margin-bottom:12px}.ymini b{font-size:15px}.ywarn{margin-top:4px;color:#ff8a7a;font-weight:700}
+.ymsg{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed rgba(212,175,55,.12);font-size:13px}.ymsg>span{color:#c9b27a;direction:ltr;min-width:40px}.ymsg b{font-weight:600}
+.ymsg.k-break b{color:#f5d37a}.ymsg.k-near b{color:#ffc768}.ymsg.k-fake b{color:#b48cff}.ymsg.k-news b{color:#7cc4ff}
+.yus .kv{background:#04100b;border:1px solid rgba(212,175,55,.16)}.yus .kv span{color:#94ab9c}
+/* 📒 office: wins and losses apart */
+.rsplit{border-radius:16px;padding:12px;margin-bottom:12px}.rsplit.w{background:linear-gradient(180deg,rgba(46,204,113,.10),rgba(8,20,14,.6));border:1px solid rgba(46,204,113,.45)}
+.rsplit.l{background:linear-gradient(180deg,rgba(231,76,60,.10),rgba(20,8,8,.6));border:1px solid rgba(231,76,60,.45)}.rsplit.b{background:#0b0906;border:1px solid rgba(212,175,55,.2)}
+.rsplit h2{display:flex;justify-content:space-between;align-items:center}.rsum{font-size:22px;font-weight:800;direction:ltr}
+.rnet{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center}.rnet div{background:#0b0906;border:1px solid rgba(212,175,55,.18);border-radius:12px;padding:8px 4px}.rnet span{display:block;color:#a8946a;font-size:11px}.rnet b{direction:ltr;display:inline-block}
 </style>
 </head>
 <body>
@@ -125,6 +167,7 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
 
 <!-- HOME -->
 <section class="view on" id="v-home">
+  <div id="yHome"></div>
   <div class="card phase"><div class="ic" id="phIc">☕</div><div><b id="phT">…</b><div class="muted" id="phS"></div></div></div>
   <div id="keyWarn"></div>
   <div class="card"><h2>📈 الشارت متاع اليوم (15 دقيقة)</h2><div id="chart" class="muted">…</div></div>
@@ -202,9 +245,16 @@ details{border-bottom:1px solid var(--line);padding:6px 0}summary{cursor:pointer
   <nav id="rNav" class="rnav" hidden></nav>
 </div>
 
+<!-- 🕌 YUSUF -->
+<div id="yus" class="yus" hidden>
+  <div class="ytop"><button id="yClose" class="rtb">✕</button><b style="color:#e9c46a">🕌 غرفة يوسف</b><span style="width:40px"></span></div>
+  <div id="yBody"></div>
+</div>
+
 <nav>
   <button class="on" data-v="home"><i>🏠</i>الرئيسية</button>
   <button data-v="mkt"><i>📈</i>السوق</button>
+  <button class="ynav" id="yNav"><span class="yfab"><svg viewBox="0 0 100 100" width="40" height="40"><rect x="22" y="22" width="56" height="56" fill="none" stroke="#e2b84f" stroke-width="5"/><rect x="22" y="22" width="56" height="56" fill="none" stroke="#e2b84f" stroke-width="5" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="9" fill="#f5d37a"/></svg></span>يوسف<i class="ydot" id="yDot" hidden></i></button>
   <button data-v="trade"><i>💼</i>الصفقة</button>
   <button data-v="sim"><i>🔁</i>المحاكي</button>
   <button data-v="rules"><i>📜</i>القواعد</button>
@@ -314,7 +364,7 @@ function loadFeed() {
     if (!j || !j.rows || !j.rows.length) throw new Error("البوت ما عندوش شمعات");
     if (marketOpen() && Date.now() - j.at > 7 * 60000) throw new Error("شمعات البوت قديمة");
     S.m5 = j.rows.filter(function (r) { return openAt(r[0]); }).map(function (r) { return { t: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }; });
-    S.price = S.m5[S.m5.length - 1].c; S.priceAt = j.at; S.src = "bot"; S.feedAt = Date.now(); S.feedErr = ""; S.botUsed = j.used; S.err = ""; S.macro = j.macro || null;
+    S.price = S.m5[S.m5.length - 1].c; S.priceAt = j.at; S.src = "bot"; S.feedAt = Date.now(); S.feedErr = ""; S.botUsed = j.used; S.err = ""; S.macro = j.macro || null; S.ys = j.ys || null;
     build15(); MK = null; render(); check();
   });
 }
@@ -479,6 +529,7 @@ function phase() {
 
 /* ---------- render ---------- */
 function render() {
+  try { yHomeCard(); if (YU.open && Date.now() - (YU.lastR || 0) > 20000) yRender(false); } catch (e) {}
   var p = px(), t = rome();
   $("pxVal").textContent = p != null ? f2(p) : "—";
   $("pxDot").className = "dot" + (p != null ? " on" : "");
@@ -870,6 +921,78 @@ var SX = (function () {
   return { agg: agg, swings: swings, analyze: analyze, confirm: confirm, setup: setup, dirOf: dirOf, read: read, replay: replay, sim: sim };
 })();
 
+/* ===== YS: يوسف — level/touch/break/pattern brain (shared by the bot and Sabaek Lite) ===== */
+/* candles: [{t,o,h,l,c}] closed M5, t = Rome-local minutes since 1970. Needs SX (structure.js). */
+var YS = (function () {
+  var TOL = 1.5, BUF = 0.5, WIN = 96; /* 1.5$ = same level, close 0.5$ beyond = broken, last 8 hours */
+  function vis(C, j, lvl, isR) { var c = C[j]; return isR ? c.h >= lvl - TOL : c.l <= lvl + TOL; }
+  /* one candidate level from one swing: walk forward, count visits, stop at the first close beyond */
+  function walk(C, s) {
+    var isR = s.type === "H", lvl = s.p, n = 1, tl = s.t, last = s.i, broken = null, fakes = [], touchT = [s.t];
+    for (var j = s.i + 1; j < C.length; j++) {
+      var c = C[j];
+      if (isR ? c.c > lvl + BUF : c.c < lvl - BUF) { broken = { t: c.t, c: c.c, j: j }; break; }
+      if (vis(C, j, lvl, isR)) {
+        if (j - last > 2) { n++; touchT.push(c.t); }
+        last = j; tl = c.t;
+        if (isR ? c.h > lvl + 1 : c.l < lvl - 1) fakes.push(c.t);
+      }
+    }
+    return { p: lvl, type: isR ? "R" : "S", n: n, t0: s.t, tl: tl, touches: touchT, broken: broken, fakes: fakes };
+  }
+  function levels(Call) {
+    var C = Call.slice(-WIN); if (C.length < 12) return [];
+    var S = SX.swings(C, 2), L = S.map(function (s) { return walk(C, s); });
+    /* same type within TOL = one level: keep the one with more touches (then the older one) */
+    L.sort(function (a, b) { return b.n - a.n || a.t0 - b.t0; });
+    var out = [];
+    L.forEach(function (l) { if (!out.some(function (o) { return o.type === l.type && Math.abs(o.p - l.p) <= TOL; })) out.push(l); });
+    return out.sort(function (a, b) { return b.p - a.p; });
+  }
+  function kind(c) { return c.c > c.o ? 1 : c.c < c.o ? -1 : 0; }
+  /* candle pattern on the LAST candle of C (closed) */
+  function pattern(C) {
+    var n = C.length; if (n < 4) return null;
+    var c = C[n - 1], p = C[n - 2], body = Math.abs(c.c - c.o), rng = c.h - c.l, up = c.h - Math.max(c.o, c.c), lo = Math.min(c.o, c.c) - c.l;
+    var run = C[n - 2].c - C[n - 5 < 0 ? 0 : n - 5].c; /* move before this candle (4 candles) */
+    var a = C[n - 3], pb = Math.abs(p.c - p.o);
+    if (n >= 4 && kind(a) < 0 && kind(p) < 0 && kind(c) < 0 && p.c < a.c && c.c < p.c && [a, p, c].every(function (x) { return Math.abs(x.c - x.o) >= 0.5 * (x.h - x.l) && x.h - x.l >= 1; }))
+      return { k: "crows", dir: -1, name: "الغربان الثلاثة", ok: "تحت " + c.l.toFixed(2), conf: c.l };
+    if (n >= 4 && kind(a) > 0 && kind(p) > 0 && kind(c) > 0 && p.c > a.c && c.c > p.c && [a, p, c].every(function (x) { return Math.abs(x.c - x.o) >= 0.5 * (x.h - x.l) && x.h - x.l >= 1; }))
+      return { k: "soldiers", dir: 1, name: "الجنود الثلاثة", ok: "فوق " + c.h.toFixed(2), conf: c.h };
+    if (kind(p) < 0 && kind(c) > 0 && c.c >= p.o && c.o <= p.c && body > pb && body >= 1) return { k: "engulfB", dir: 1, name: "ابتلاع شرائي", ok: "فوق " + c.h.toFixed(2), conf: c.h };
+    if (kind(p) > 0 && kind(c) < 0 && c.c <= p.o && c.o >= p.c && body > pb && body >= 1) return { k: "engulfS", dir: -1, name: "ابتلاع بيعي", ok: "تحت " + c.l.toFixed(2), conf: c.l };
+    if (rng >= 2 && lo >= 2 * body && up <= Math.max(body, 0.15 * rng)) {
+      if (run > 2) return { k: "hang", dir: -1, name: "الرجل المشنوق", ok: "تحت " + Math.min(c.o, c.c).toFixed(2), conf: Math.min(c.o, c.c) };
+      if (run < -2) return { k: "hammer", dir: 1, name: "المطرقة", ok: "فوق " + c.h.toFixed(2), conf: c.h };
+    }
+    if (rng >= 2 && up >= 2 * body && lo <= Math.max(body, 0.15 * rng) && run > 2) return { k: "star", dir: -1, name: "النجمة الساقطة", ok: "تحت " + c.l.toFixed(2), conf: c.l };
+    if (rng >= 1.5 && body <= 0.1 * rng) return { k: "doji", dir: 0, name: "دوجي (تردّد)", ok: "", conf: null };
+    return null;
+  }
+  /* full read. C = closed M5 candles, live = last price (forming candle), returns state for the room + events on the last closed candle */
+  function scan(C, live) {
+    var L = levels(C), last = C[C.length - 1], act = L.filter(function (l) { return !l.broken && l.n >= 2; });
+    var p = live != null ? live : last ? last.c : null, ev = [];
+    if (last) L.forEach(function (l) {
+      if (l.n < 2) return;
+      if (l.broken && l.broken.t === last.t) ev.push({ k: "break", lvl: l, dir: l.type === "R" ? 1 : -1 });
+      else if (!l.broken && l.fakes.length && l.fakes[l.fakes.length - 1] === last.t) ev.push({ k: "fake", lvl: l, dir: l.type === "R" ? 1 : -1 });
+    });
+    var near = p == null ? [] : act.filter(function (l) { return l.n >= 3 && Math.abs(p - l.p) <= TOL; });
+    var pat = pattern(C), at = pat && p != null ? act.filter(function (l) { return Math.abs(last.c - l.p) <= 2.5 || Math.abs((pat.dir < 0 ? last.h : last.l) - l.p) <= 2.5; })[0] : null;
+    var res = act.filter(function (l) { return l.p > p; }).sort(function (a, b) { return a.p - b.p; })[0] || null;
+    var sup = act.filter(function (l) { return l.p < p; }).sort(function (a, b) { return b.p - a.p; })[0] || null;
+    return { levels: L, act: act, ev: ev, near: near, pat: pat, patAt: at, res: res, sup: sup, p: p, t: last ? last.t : null };
+  }
+  function nextBeyond(act, l, dir) {
+    var c = act.filter(function (x) { return x !== l && (dir > 0 ? x.p > l.p + TOL : x.p < l.p - TOL); }).sort(function (a, b) { return dir > 0 ? a.p - b.p : b.p - a.p; });
+    return c[0] || null;
+  }
+  var STR = function (n) { return n >= 4 ? "ضربو " + n + " مرّات: تعب برشا، قريب ينكسر" : n === 3 ? "ضربو 3 مرّات: كل لمسة تضعّفو" : "ضربو مرّتين"; };
+  return { levels: levels, pattern: pattern, scan: scan, nextBeyond: nextBeyond, STR: STR, TOL: TOL };
+})();
+
 /* ---------- 📈 market structure (same rule as the bot) ---------- */
 var MK = null;
 function mkt() {
@@ -1194,15 +1317,31 @@ function rLog() {
     '<div class="row" style="margin-top:10px"><button class="btn pri" id="rfSave" style="flex:2">' + (e ? "💾 احفظ" : "📒 سجّل") + "</button>" + (e ? '<button class="btn" id="rfCancel" style="flex:1">إلغاء</button>' : "") + '</div><div id="rfMsg"></div></div>';
   var dt = day().trades.filter(function (x) { return !D.imp[t.iso + ":" + x.fill + ":" + x.exit + ":" + x.out]; });
   if (dt.length) h += '<div class="rc"><div class="row" style="justify-content:space-between"><span>📲 فما <b>' + dt.length + "</b> صفقة مسجّلة اليوم في التطبيق</span><button class=\"btn\" id=\"rImp\">جيبهم</button></div></div>";
-  var L = D.trades.slice().sort(function (a, b) { return (b.date + (b.time || "")) < (a.date + (a.time || "")) ? -1 : 1; });
+  var all = D.trades.slice().sort(function (a, b) { return (b.date + (b.time || "")) < (a.date + (a.time || "")) ? -1 : 1; });
+  var per = ROOM.logPer || "week", view = ROOM.logView || "split", from = per === "week" ? weekStart(t.iso) : per === "month" ? t.iso.slice(0, 8) + "01" : "0000";
+  var L = all.filter(function (x) { return x.date >= from; });
+  h += '<div class="rc"><div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap"><div class="seg rseg">' + [["week", "الأسبوع"], ["month", "الشهر"], ["all", "الكل"]].map(function (o) { return '<button data-lper="' + o[0] + '" class="' + (per === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") +
+    '</div><div class="seg rseg">' + [["split", "⚖️ ربح/خسارة"], ["day", "📅 بالنهار"]].map(function (o) { return '<button data-lview="' + o[0] + '" class="' + (view === o[0] ? "on" : "") + '">' + o[1] + "</button>"; }).join("") + "</div></div>";
+  var W = L.filter(function (x) { return rEur(x) > 0.5; }), Ls = L.filter(function (x) { return rEur(x) < -0.5; }), B = L.filter(function (x) { var e = rEur(x); return e >= -0.5 && e <= 0.5; });
+  var sw = W.reduce(function (a, x) { return a + rEur(x); }, 0), sl = Ls.reduce(function (a, x) { return a + rEur(x); }, 0);
+  h += '<div class="rnet" style="margin-top:10px"><div><span>الصافي</span>' + rMoney(sw + sl, true) + '</div><div><span>نسبة الربح</span><b>' + (W.length + Ls.length ? Math.round(W.length / (W.length + Ls.length) * 100) + "%" : "—") + '</b></div><div><span>الصفقات</span><b>' + L.length + "</b></div></div></div>";
+  function row(x) {
+    var e2 = rEur(x);
+    return '<div class="rtr"><div><b class="' + (x.side === "buy" ? "up" : "dn") + '">' + (x.side === "buy" ? "Buy" : "Sell") + "</b> " + L_(f2(+x.entry) + " ← " + f2(+x.exit)) + ' <span class="muted">' + x.date.slice(8) + "/" + x.date.slice(5, 7) + " " + esc(x.time || "") + " · " + x.lot + " · " + ({ box: "📦", sx: "🧭", me: "🧠" }[x.strat] || "") + (x.rules ? "" : " ⚠️") + "</span>" + (x.note ? '<div class="muted">' + esc(x.note) + "</div>" : "") + "</div>" +
+      '<div class="rtra">' + rMoney(e2, true) + '<button class="btn" data-redit="' + x.id + '">✏️</button><button class="btn" data-rdel="' + x.id + '">🗑</button></div></div>';
+  }
+  if (view === "split") {
+    h += '<div class="rsplit w"><h2><span>✅ خانة الربح (' + W.length + ')</span><span class="rsum up">+' + f2(sw) + '€</span></h2>' + (W.length ? W.map(row).join("") + '<div class="muted" style="margin-top:6px">المعدّل ' + f2(sw / W.length) + "€ · الأكبر " + f2(Math.max.apply(null, W.map(rEur))) + "€</div>" : '<div class="muted">ما فماش ربح في المدّة هاذي.</div>') + "</div>";
+    h += '<div class="rsplit l"><h2><span>❌ خانة الخسارة (' + Ls.length + ')</span><span class="rsum dn">−' + f2(Math.abs(sl)) + '€</span></h2>' + (Ls.length ? Ls.map(row).join("") + '<div class="muted" style="margin-top:6px">المعدّل ' + f2(Math.abs(sl) / Ls.length) + "€ · الأكبر " + f2(Math.abs(Math.min.apply(null, Ls.map(rEur)))) + "€</div>" : '<div class="muted">ما فماش خسارة في المدّة هاذي. الحمدلله.</div>') + "</div>";
+    if (B.length) h += '<div class="rsplit b"><h2><span>➖ تعادل (' + B.length + ")</span></h2>" + B.map(row).join("") + "</div>";
+    $("rBody").innerHTML = h; ROOM.side = v.side; return;
+  }
   h += '<div class="rc"><h2>📜 الصفقات (' + L.length + ")</h2>";
-  if (!L.length) h += '<div class="muted">ما فماش صفقات لتوّا.</div>';
+  if (!L.length) h += '<div class="muted">ما فماش صفقات في المدّة هاذي.</div>';
   var lastD = "";
   L.forEach(function (x) {
     if (x.date !== lastD) { lastD = x.date; var ds = L.filter(function (y) { return y.date === x.date; }).reduce(function (a, y) { return a + rEur(y); }, 0); h += '<div class="rday"><span>' + x.date.slice(8) + "/" + x.date.slice(5, 7) + "/" + x.date.slice(0, 4) + "</span>" + rMoney(ds, true) + "</div>"; }
-    var e2 = rEur(x);
-    h += '<div class="rtr"><div><b class="' + (x.side === "buy" ? "up" : "dn") + '">' + (x.side === "buy" ? "Buy" : "Sell") + "</b> " + L_(f2(+x.entry) + " ← " + f2(+x.exit)) + ' <span class="muted">' + esc(x.time || "") + " · " + x.lot + " · " + ({ box: "📦", sx: "🧭", me: "🧠" }[x.strat] || "") + (x.rules ? "" : " ⚠️") + "</span>" + (x.note ? '<div class="muted">' + esc(x.note) + "</div>" : "") + "</div>" +
-      '<div class="rtra">' + rMoney(e2, true) + '<button class="btn" data-redit="' + x.id + '">✏️</button><button class="btn" data-rdel="' + x.id + '">🗑</button></div></div>';
+    h += row(x);
   });
   $("rBody").innerHTML = h + "</div>";
   ROOM.side = v.side;
@@ -1342,6 +1481,8 @@ document.addEventListener("click", function (ev) {
   ROOM.last = Date.now();
   if (b.dataset.pk) { roomPinKey(b.dataset.pk); return; }
   if (b.id === "rClose") { roomClose(); return; }
+  if (b.dataset.lper) { ROOM.logPer = b.dataset.lper; rLog(); return; }
+  if (b.dataset.lview) { ROOM.logView = b.dataset.lview; rLog(); return; }
   if (b.id === "rLockBtn") { roomLock(false); return; }
   if (b.id === "rForgot") { if (confirm("الرقم ما يتحفظش في حتى بلاصة، وما ينجّمش يترجع. تحب تمسح الغرفة وتبدا من جديد؟ (كان عندك نسخة احتياطية، ترجّعها من بعد بالرقم متاعها)")) { localStorage.removeItem(RKEY); ROOM.pinStep = "new1"; roomPinScreen(); } return; }
   if (b.dataset.rt) { ROOM.tab = b.dataset.rt; ROOM.edit = null; roomRender(); return; }
@@ -1488,6 +1629,171 @@ document.addEventListener("click", function (ev) {
   if (b.dataset.rz != null) { var z = +b.dataset.rz; RC.n = z === 0 ? 70 : Math.max(20, Math.min(240, Math.round(RC.n * (z > 0 ? 0.75 : 1.33)))); if (z === 0) RC.off = 0; rcDraw(); }
 });
 window.addEventListener("resize", function () { if (ROOM.tab === "chart" && ROOM.data) rcDraw(); });
+
+/* ================= 🕌 غرفة يوسف ================= */
+var YU = { open: false, raf: 0, t0: 0, plan: null, sig: "", seenLog: ld("ys-seen", 0), cap: "", capAt: 0 };
+var YVERSE = "﴿قَالَ اجْعَلْنِي عَلَىٰ خَزَائِنِ الْأَرْضِ ۖ إِنِّي حَفِيظٌ عَلِيمٌ﴾";
+function yOn() { var t = rome(); return t.wd >= 1 && t.wd <= 5 && t.mins >= 360 && t.mins < 1200 && marketOpen(); }
+function yHm(t) { var m = ((t % 1440) + 1440) % 1440; return (m / 60 < 10 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60); }
+function yState() {
+  var Y = S.ys || null, t = rome();
+  if (!yOn()) return { k: "sleep", txt: "🌙 يوسف يرتاح", sub: t.wd === 0 || t.wd === 6 || (t.wd === 5 && t.mins >= 1200) ? "يرجع الإثنين 06:00" : t.mins < 360 ? "يبدا 06:00" : "يرجع غدوة 06:00" };
+  if (!Y || !Y.at) return { k: "warn", txt: "🟡 يوسف يراقب من التليفون", sub: "البوت ما بعثش حالة يوسف (حدّث البوت للنسخة 5)" };
+  if (Date.now() - Y.at > 10 * 60000) return { k: "warn", txt: "⚠️ البوت ما يردّش", sub: "آخر خبر من يوسف قبل " + Math.round((Date.now() - Y.at) / 60000) + " دقيقة" };
+  return { k: "on", txt: "🟢 يوسف يراقب السوق", sub: "يقرا كل شمعة 5 دقايق · 06:00–20:00" };
+}
+/* what يوسف sees, computed on the phone from the same candles (same brain as the bot) */
+function yScan() {
+  if (!S.m5 || S.m5.length < 20) return null;
+  var now = rome(), nowT = now.day * 1440 + now.mins;
+  var C = S.m5.filter(function (c) { return c.t + 5 <= nowT; }); if (C.length < 20) C = S.m5.slice(0, -1);
+  var live = S.m5[S.m5.length - 1].c, R = YS.scan(C, live);
+  R.C = C.slice(-72); R.live = live; R.forming = S.m5[S.m5.length - 1];
+  return R;
+}
+function yEmblem(size, spin) {
+  var s = size || 92, g = '<svg viewBox="0 0 100 100" width="' + s + '" height="' + s + '" class="yemb' + (spin ? " spin" : "") + '" aria-hidden="true"><defs><linearGradient id="yg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2c2"/><stop offset=".55" stop-color="#e2b84f"/><stop offset="1" stop-color="#8a6418"/></linearGradient></defs>';
+  g += '<g class="yring"><circle cx="50" cy="50" r="47" fill="none" stroke="url(#yg)" stroke-width="1.2" stroke-dasharray="2 4"/></g>';
+  g += '<rect x="20" y="20" width="60" height="60" fill="#0c1a14" stroke="url(#yg)" stroke-width="2.4"/><rect x="20" y="20" width="60" height="60" fill="#0c1a14" stroke="url(#yg)" stroke-width="2.4" transform="rotate(45 50 50)"/>';
+  g += '<circle cx="50" cy="50" r="22" fill="none" stroke="url(#yg)" stroke-width="1"/><text x="50" y="55" text-anchor="middle" font-size="14.5" fill="url(#yg)" font-family="Amiri,Geeza Pro,serif" font-weight="700">يوسف</text></svg>';
+  return g;
+}
+function yHomeCard() {
+  var el = $("yHome"); if (!el) return;
+  var st = yState(), L = (S.ys && S.ys.log) || [], last = L[L.length - 1];
+  el.innerHTML = '<button class="yhome" id="yHomeBtn">' + yEmblem(46, st.k === "on") + '<div class="yhtx"><b>' + st.txt + "</b><span>" + (last ? yHm(last.t) + " · " + esc(last.s.split("\n")[0]) : st.sub) + '</span></div><i>‹</i></button>';
+  var dot = $("yDot"); if (dot) dot.hidden = !(last && last.t > YU.seenLog);
+}
+function yOpen() { YU.open = true; $("yus").hidden = false; document.body.style.overflow = "hidden"; var L = (S.ys && S.ys.log) || []; if (L.length) { YU.seenLog = L[L.length - 1].t; sv("ys-seen", YU.seenLog); } yRender(true); }
+function yClose() { YU.open = false; $("yus").hidden = true; document.body.style.overflow = ""; cancelAnimationFrame(YU.raf); yHomeCard(); }
+function yRender(replay) {
+  if (!YU.open) return; YU.lastR = Date.now();
+  var st = yState(), R = yScan(), Y = S.ys || {}, off = S.off, h = "";
+  h += '<div class="yhead">' + yEmblem(96, st.k === "on") + '<div><div class="yname">يوسف</div><div class="ytag">حفيظ عليم · نائب سبائك</div><div class="ypill ' + st.k + '">' + st.txt + '</div><div class="ysub">' + esc(st.sub) + "</div></div></div>";
+  h += '<div class="yverse">' + YVERSE + '<span>يوسف · 55</span></div>';
+  h += '<div class="yc"><div class="row" style="justify-content:space-between"><h2>🖥️ يوسف يحلّل</h2><button class="btn ysm" id="yReplay">🔁 حلّل من جديد</button></div><div class="ycan"><canvas id="yCan"></canvas></div><div class="ycap" id="yCap"></div></div>';
+  /* levels */
+  h += '<div class="yc"><h2>🧱 الحواجز اللي يتبّع فيهم</h2>';
+  if (!R) h += '<div class="muted">نستنّاو الشمعات…</div>';
+  else {
+    var act = R.act.slice().sort(function (a, b) { return Math.abs(a.p - R.live) - Math.abs(b.p - R.live); }).slice(0, 7);
+    if (!act.length) h += '<div class="muted">ما فماش حاجز ضربو مرّتين في آخر 8 سوايع: السوق ماشي.</div>';
+    act.sort(function (a, b) { return b.p - a.p; }).forEach(function (l) {
+      var d = R.live - l.p, strong = l.n >= 3;
+      var isR = l.p > R.live;
+      h += '<div class="ylv ' + (isR ? "r" : "s") + (strong ? " hot" : "") + '"><div><b>' + f2(l.p + off) + "</b> " + (isR ? "مقاومة" : "دعم") + '<div class="muted">' + YS.STR(l.n) + '</div></div><div class="ylvr"><div class="ybar"><i style="width:' + Math.min(100, l.n * 20) + '%"></i></div><span><bdi dir="ltr">×' + l.n + '</bdi> · على <bdi dir="ltr">' + f2(Math.abs(d)) + "$</bdi></span></div></div>";
+    });
+    var br = R.levels.filter(function (l) { return l.broken && l.n >= 2 && R.C.length && l.broken.t >= R.C[0].t; }).slice(0, 3);
+    if (br.length) h += '<div class="muted" style="margin-top:6px">✖ انكسرو: ' + br.map(function (l) { return f2(l.p + off) + " (×" + l.n + ")"; }).join(" · ") + "</div>";
+  }
+  h += "</div>";
+  /* news + dollar */
+  var nowT = rome().day * 1440 + rome().mins, N = (Y.news || []).filter(function (x) { return x.t > nowT - 15; }).sort(function (a, b) { return a.t - b.t; });
+  h += '<div class="grid2"><div class="yc ymini"><h2>📰 الخبر الجاي</h2>' + (N.length ? '<b>' + esc(N[0].n) + '</b><div class="muted">' + (N[0].t - nowT > 0 ? "بعد " + yDur(N[0].t - nowT) : "توّا") + " · " + yHm(N[0].t) + "</div>" + (Math.abs(N[0].t - nowT) <= 15 ? '<div class="ywarn">⛔ ما ندخلوش</div>' : "") : '<div class="muted">' + (!S.ys ? "يجي من البوت" : S.ys.newsErr ? "الروزنامة ما جاتش: ثبّت وحدك" : "ما فماش خبر قوي قريب") + "</div>") + "</div>";
+  var eu = S.macro && (S.macro.items || []).filter(function (x) { return x.s === "EUR/USD"; })[0];
+  h += '<div class="yc ymini"><h2>💵 الدولار</h2>' + (eu ? "<b>" + (eu.pc < 0 ? "قوي ⬆️" : eu.pc > 0 ? "ضعيف ⬇️" : "ثابت") + '</b><div class="muted">اليورو ' + (eu.pc > 0 ? "+" : "") + eu.pc + "%</div><div class=\"" + (eu.pc < -0.15 ? "dn" : eu.pc > 0.15 ? "up" : "muted") + '">' + (eu.pc < -0.15 ? "ضغط على الذهب" : eu.pc > 0.15 ? "ريح للذهب" : "ما يأثّرش برشا") + "</div>" : '<div class="muted">يتجدّد كل ساعة</div>') + "</div></div>";
+  /* messages */
+  var L = (Y.log || []).slice().reverse();
+  h += '<div class="yc"><h2>📨 رسائل يوسف</h2>' + (L.length ? L.slice(0, 15).map(function (x) { var p = x.s.split("\n"); return '<div class="ymsg k-' + x.k + '"><span>' + yHm(x.t) + "</span><div><b>" + esc(p[0]) + "</b>" + (p.length > 1 ? '<div class="muted">' + esc(p.slice(1).join(" · ")) + "</div>" : "") + "</div></div>"; }).join("") : '<div class="muted">كي يبعث يوسف حاجة في Telegram، تلقاها هوني زادة.</div>') + "</div>";
+  /* week + office link */
+  var W = Y.wk;
+  h += '<div class="yc"><h2>📅 الأسبوع</h2>' + (W ? '<div class="grid2"><div class="kv"><span>كسرات</span><b>' + W.br + '</b></div><div class="kv"><span>كسرات كاذبة</span><b>' + W.fk + '</b></div><div class="kv"><span>تحذيرات قبل الكسرة</span><b>' + W.nr + '</b></div><div class="kv"><span>شمعات مهمّة</span><b>' + W.pt + "</b></div></div>" : '<div class="muted">يتحسب من البوت.</div>') +
+    '<button class="btn wide ygo" id="yOffice" style="margin-top:10px">👑 الربح والخسارة في مكتبك</button></div>';
+  h += '<div class="muted" style="text-align:center;font-size:11px;margin:6px 0 10px">يوسف ينبّه ويحلّل برك: ما يحلّ وما يسكّر حتى صفقة.<br>في Telegram: اكتب <b>يوسف</b> · <b>يوسف سكات</b> · <b>يوسف تكلّم</b></div>';
+  $("yBody").innerHTML = h;
+  var sig = R ? R.C.length + ":" + (R.C.length ? R.C[R.C.length - 1].t : 0) + ":" + R.act.length : "none";
+  if (replay || sig !== YU.sig) { YU.sig = sig; yAnimStart(R); } else yAnimStart(R, true);
+}
+function yDur(m) { return m >= 60 ? Math.floor(m / 60) + " س " + (m % 60) + " د" : m + " دقيقة"; }
+
+/* ---------- the analysis animation: candles appear, levels are drawn with the pen, broken ones are erased ---------- */
+function yAnimStart(R, keep) {
+  cancelAnimationFrame(YU.raf);
+  var cv = $("yCan"); if (!cv) return;
+  var W = cv.parentNode.clientWidth || 340, H = 300, dpr = window.devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
+  var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); try { ctx.direction = "ltr"; } catch (e) {}
+  if (!R || !R.C.length) { ctx.fillStyle = "#8fa89a"; ctx.font = "14px system-ui"; ctx.textAlign = "center"; ctx.fillText("نستنّاو الشمعات…", W / 2, H / 2); $("yCap").textContent = ""; return; }
+  var C = R.C.concat(R.forming && R.forming.t > R.C[R.C.length - 1].t ? [R.forming] : []), off = S.off;
+  var hi = -1e9, lo = 1e9; C.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
+  var act = R.act.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
+  act.forEach(function (l) { hi = Math.max(hi, l.p); lo = Math.min(lo, l.p); });
+  var pad = (hi - lo) * 0.08 + 1; hi += pad; lo -= pad;
+  var PL = 6, PR = 64, PT = 10, PB = 18, cw = (W - PL - PR) / C.length;
+  var X = function (t) { var i = (t - C[0].t) / 5; return PL + (i + 0.5) * cw; }, Yp = function (v) { return PT + (hi - v) / (hi - lo) * (H - PT - PB); };
+  var broken = R.levels.filter(function (l) { return l.broken && l.n >= 2 && l.broken.t >= C[0].t; }).slice(0, 2);
+  var steps = []; var T = 900, used = [Yp(R.live)];
+  act.forEach(function (l) { var y = Yp(l.p) - 4; while (used.some(function (u) { return Math.abs(u - y) < 13; })) y += (y < Yp(R.live) ? -13 : 13); l._ly = y; used.push(y); });
+  act.forEach(function (l) { steps.push({ k: "draw", l: l, a: T, b: T + 650 }); T += 650 + Math.min(l.touches.length, 6) * 110 + 120; });
+  broken.forEach(function (l) { steps.push({ k: "erase", l: l, a: T, b: T + 900 }); T += 950; });
+  var pat = R.pat && R.patAt ? { a: T, b: T + 500 } : null; if (pat) T += 600;
+  var endT = T + 400;
+  /* caption: what يوسف concludes */
+  var cap = [], p = R.live;
+  if (R.res) cap.push("المقاومة الأقرب " + f2(R.res.p + off) + " (×" + R.res.n + ") على " + f2(R.res.p - p) + "$");
+  if (R.sup) cap.push("الدعم الأقرب " + f2(R.sup.p + off) + " (×" + R.sup.n + ") على " + f2(p - R.sup.p) + "$");
+  if (R.near.length) cap.push("⚡ " + f2(R.near[0].p + off) + " قرّب ينكسر (" + YS.STR(R.near[0].n) + ")");
+  if (R.pat && R.patAt) cap.push("🕯 " + R.pat.name + " على " + f2(R.patAt.p + off));
+  if (!cap.length) cap.push("السوق ماشي بلا حواجز قويّة قريبة.");
+  var capTxt = "✒️ يوسف: السوم " + f2(p + off) + ". " + cap.join(" · ") + ".";
+  YU.t0 = keep && YU.t0 ? YU.t0 - 1e6 : performance.now();
+  function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3); }
+  function frame(now) {
+    var el = now - YU.t0; ctx.clearRect(0, 0, W, H);
+    /* grid + price scale */
+    ctx.strokeStyle = "rgba(212,175,55,.07)"; ctx.lineWidth = 1; ctx.fillStyle = "#7f9a8b"; ctx.font = "10px system-ui"; ctx.textAlign = "left";
+    for (var g = 0; g <= 4; g++) { var gv = lo + (hi - lo) * g / 4, gy = Yp(gv); ctx.beginPath(); ctx.moveTo(PL, gy); ctx.lineTo(W - PR, gy); ctx.stroke(); if (!used.some(function (u) { return Math.abs(u - gy) < 12; })) ctx.fillText(f2(gv + off), W - PR + 3, gy + 3); }
+    /* candles reveal with the scan line */
+    var rev = ease(el / 900) * C.length;
+    C.forEach(function (c, i) {
+      if (i > rev) return; var x = X(c.t), up = c.c >= c.o, col = up ? "#3ccf8e" : "#ff6b6b";
+      ctx.globalAlpha = Math.min(1, rev - i + 0.2); ctx.strokeStyle = col; ctx.fillStyle = col;
+      ctx.beginPath(); ctx.moveTo(x, Yp(c.h)); ctx.lineTo(x, Yp(c.l)); ctx.stroke();
+      var y1 = Yp(Math.max(c.o, c.c)), y2 = Yp(Math.min(c.o, c.c)); ctx.fillRect(x - Math.max(1, cw * 0.32), y1, Math.max(2, cw * 0.64), Math.max(1, y2 - y1));
+    });
+    ctx.globalAlpha = 1;
+    if (el < 900) { var sx = PL + rev * cw; ctx.strokeStyle = "rgba(245,211,122,.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, PT); ctx.lineTo(sx, H - PB); ctx.stroke(); ctx.lineWidth = 1; }
+    /* levels */
+    steps.forEach(function (s) {
+      var l = s.l, y = Yp(l.p), x0 = Math.max(PL, X(l.t0)), x1 = W - PR, R2 = l.type === "R", hot = l.n >= 3;
+      var col = hot ? "#f5d37a" : R2 ? "#ff8a7a" : "#5fe0a5";
+      if (s.k === "draw") {
+        if (el < s.a) return; var pr = ease((el - s.a) / (s.b - s.a)), xe = x0 + (x1 - x0) * pr;
+        ctx.save(); if (hot) { ctx.shadowColor = "rgba(245,211,122,.8)"; ctx.shadowBlur = 8 + (el > endT ? 4 * Math.sin(now / 400) : 0); }
+        ctx.strokeStyle = col; ctx.lineWidth = hot ? 2.2 : 1.4; ctx.setLineDash(hot ? [] : [6, 4]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xe, y); ctx.stroke(); ctx.restore();
+        l.touches.slice(-6).forEach(function (tt, k) { var ta = s.b + k * 110; if (el < ta) return; var r = 2 + 3 * (1 - ease((el - ta) / 300)); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(tt), y, 3 + r, 0, 7); ctx.globalAlpha = .35; ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(X(tt), y, 2.6, 0, 7); ctx.fill(); });
+        if (pr >= 1) { ctx.fillStyle = col; ctx.font = "bold 10px system-ui"; ctx.textAlign = "left"; ctx.fillText("×" + l.n + " " + f2(l.p + off), W - PR + 3, l._ly); }
+        if (pr < 1) { ctx.font = "18px system-ui"; ctx.textAlign = "center"; ctx.fillText("✒️", xe + 6, y - 6); }
+      } else {
+        if (el < s.a) return; var pe = ease((el - s.a) / (s.b - s.a)), xb = X(l.broken.t), xs = x0 + (xb - x0) * (1 - pe);
+        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]); ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xb, y); ctx.stroke(); ctx.globalAlpha = 1;
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xs, y); ctx.stroke(); ctx.setLineDash([]);
+        if (pe < 1) { ctx.font = "18px system-ui"; ctx.textAlign = "center"; ctx.fillText("🧽", xs, y + 6); }
+        else { ctx.fillStyle = "#c9b27a"; ctx.font = "10px system-ui"; ctx.textAlign = "center"; ctx.fillText("✖ " + f2(l.p + off), Math.max(PL + 34, Math.min(W - PR - 34, xb)), y + (R2 ? -6 : 14)); }
+      }
+    });
+    /* pattern on the last closed candle */
+    if (pat && el >= pat.a) { var lc = R.C[R.C.length - 1], px2 = X(lc.t), py = Yp(R.pat.dir < 0 ? lc.h : lc.l) + (R.pat.dir < 0 ? -10 : 10), pp = ease((el - pat.a) / 500);
+      ctx.strokeStyle = "#f5d37a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(px2, py, 6 + 6 * (1 - pp) + (el > endT ? 2 * Math.sin(now / 300) : 0), 0, 7); ctx.stroke();
+      ctx.fillStyle = "#f5d37a"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "right"; ctx.globalAlpha = pp; ctx.fillText(R.pat.name, px2 - 10, py + (R.pat.dir < 0 ? -6 : 14)); ctx.globalAlpha = 1; }
+    /* live price */
+    if (el > 900) { var ly = Yp(p), pulse = 3 + 2 * Math.sin(now / 250); ctx.strokeStyle = "rgba(245,211,122,.55)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(PL, ly); ctx.lineTo(W - PR, ly); ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = "#f5d37a"; ctx.beginPath(); ctx.arc(X(C[C.length - 1].t), ly, pulse, 0, 7); ctx.fill();
+      ctx.fillStyle = "#1a1205"; ctx.fillRect(W - PR + 1, ly - 8, PR - 2, 16); ctx.fillStyle = "#f5d37a"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "left"; ctx.fillText(f2(p + off), W - PR + 4, ly + 4); }
+    /* caption typewriter */
+    var ce = $("yCap"); if (ce) { var n = el < endT ? 0 : Math.min(capTxt.length, Math.floor((el - endT) / 22)); var want = el < endT ? "✒️ يوسف يقرا الشموع…" : capTxt.slice(0, n); if (ce.textContent !== want) ce.textContent = want; }
+    if (YU.open) YU.raf = requestAnimationFrame(frame);
+  }
+  YU.raf = requestAnimationFrame(frame);
+}
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest("button"); if (!b) return;
+  if (b.id === "yNav" || b.id === "yHomeBtn") { yOpen(); return; }
+  if (b.id === "yClose") { yClose(); return; }
+  if (b.id === "yReplay") { YU.sig = ""; yRender(true); return; }
+  if (b.id === "yOffice") { yClose(); if (typeof roomOpen === "function") { ROOM.tab = "log"; roomOpen(); } return; }
+});
+setInterval(yHomeCard, 30000);
 
 /* ---------- simulator (same rules as plan(), replayed day by day) ---------- */
 /* opts: {trend:"day"|"2h"|"1h"|"off", sr:true|false, gap:3|6, be:true|false} */
