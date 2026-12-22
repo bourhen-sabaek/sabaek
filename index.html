@@ -591,7 +591,7 @@ function renderBox() {
     h += '<div class="muted" style="margin-top:6px">ما تدخلش قبل سكرة الشمعة: يوسف يبعثلك الدخول كي يتأكّد.</div>';
   } else if (!marketOpen()) h += '<div class="muted">🌙 السوق مسكّر. يوسف يرجع يراقب الأحد 23:00.</div>';
   else { var mm = rome().mins; h += '<div class="muted">' + (mm >= 600 && mm < 1200 ? "🕌 يوسف يراقب. ما فماش دخول توّا: يستنّى السوم يجي لحاجز قوي." : "🕌 يوسف يراقب ويرسم الحواجز. الدخول من 10:00 لـ 20:00.") + "</div>"; }
-  var D = Y.day || [];
+  var D = (Y.day || []).filter(function (x) { return x && isFinite(x.r) && isFinite(x.eur); });
   if (D.length) h += '<div class="muted" style="margin-top:8px">' + (marketOpen() ? "اليوم" : "آخر نهار") + ': ' + D.map(function (x) { return (x.side > 0 ? "B " : "S ") + (x.r >= 0 ? "+" : "") + x.r.toFixed(1) + "R"; }).join(" · ") + " = <b>" + f2(D.reduce(function (a, x) { return a + x.eur; }, 0)) + "€</b></div>";
   el.innerHTML = h;
 }
