@@ -370,7 +370,8 @@ function loadFeed() {
   if (!S.bot) return Promise.reject(new Error("ما فماش رابط بوت"));
   return fetch(S.bot.replace(/\/+$/, "") + "/feed", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("البوت ردّ " + r.status); return r.json(); }).then(function (j) {
     if (!j || !j.rows || !j.rows.length) throw new Error("البوت ما عندوش شمعات");
-    if (marketOpen() && Date.now() - j.at > 7 * 60000) throw new Error("شمعات البوت قديمة");
+    var bm = rome().mins, botAwake = bm >= 365 && bm < 1380;      // the bot rests 23:00 → 06:00
+    if (marketOpen() && botAwake && Date.now() - j.at > 12 * 60000) throw new Error("شمعات البوت قديمة");
     S.m5 = j.rows.filter(function (r) { return openAt(r[0]); }).map(function (r) { return { t: r[0], o: r[1], h: r[2], l: r[3], c: r[4] }; });
     S.price = S.m5[S.m5.length - 1].c; S.priceAt = j.at; S.src = "bot"; S.feedAt = Date.now(); S.feedErr = ""; S.botUsed = j.used; S.err = ""; S.macro = j.macro || null; S.ys = j.ys || null;
     build15(); MK = null; render(); check();
@@ -1715,7 +1716,7 @@ function yState() {
   if (!yOn()) return { k: "sleep", txt: "🌙 السوق مسكّر", sub: "الذهب يحلّ الأحد 23:00، ويوسف يرجع يراقب الإثنين 06:00" };
   if (t.mins >= 1380 || t.mins < 360) return { k: "sleep", txt: "🌙 يوسف يرتاح", sub: "البوت يسكّر كل ليلة من 23:00 لـ 06:00" + (YL.at && Date.now() - YL.at < 20000 ? " · السوم المباشر يخدم" : "") };
   if (!Y || !Y.at) return { k: "warn", txt: "🟡 يوسف يراقب من التليفون", sub: "البوت ما بعثش حالة يوسف (استنّى دقيقة، ولّا حدّث البوت)" };
-  if (Date.now() - Y.at > 10 * 60000) return { k: "warn", txt: "⚠️ البوت ما يردّش", sub: "آخر خبر من يوسف قبل " + Math.round((Date.now() - Y.at) / 60000) + " دقيقة" };
+  if (Date.now() - Y.at > 15 * 60000) return { k: "warn", txt: "⚠️ البوت ما يردّش", sub: "آخر خبر من يوسف قبل " + Math.round((Date.now() - Y.at) / 60000) + " دقيقة" };
   var night = t.mins < 360 || t.mins >= 1260;
   return { k: "on", txt: "🟢 يوسف يراقب السوق", sub: night ? "الليل: يراقب بلا دخول حتّى 23:00 · الدخول من 10 لـ 20" : "يقرا كل شمعة من 06:00 لـ 23:00 · الدخول من 10:00 لـ 20:00" };
 }
@@ -2158,7 +2159,9 @@ function refresh(force) {
   if (!S.bot || S.src !== "bot") tdRefresh(force);
 }
 function tdRefresh(force) {
-  if (!S.key) { render(); return; }
+  var tm = rome().mins;
+  if (!S.key || tm >= 1380 || tm < 365) { render(); return; }      // never spend the key's credits while the bot rests (23:00 → 06:00)
+  if (typeof YL !== "undefined" && YL.at && Date.now() - YL.at < 20000 && !force) { render(); return; }   // live price already flowing
   var now = Date.now(); S.src = "td";
   if (force || now - lastP > 60000) { lastP = now; loadPrice(); }
   if (force || now - lastC > 10 * 60000 || (rome().mins % 15 === 0 && now - lastC > 60000)) { lastC = now; loadCandles(); }
