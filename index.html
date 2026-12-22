@@ -139,6 +139,12 @@ nav button.ynav .ydot{position:absolute;top:2px;left:calc(50% + 14px);width:12px
 .yverse{text-align:center;font-family:"Amiri","Scheherazade New","Geeza Pro",serif;font-size:21px;line-height:1.9;color:#f5d37a;text-shadow:0 0 16px rgba(212,175,55,.3);margin:2px 0 12px;position:relative}.yverse span{display:block;font-size:11px;color:#94ab9c;font-family:inherit}
 .yc{background:linear-gradient(180deg,rgba(18,44,33,.92),rgba(8,20,14,.92));border:1px solid rgba(212,175,55,.32);border-radius:18px;padding:13px;margin-bottom:12px;position:relative;box-shadow:inset 0 1px 0 rgba(255,230,160,.05)}
 .ycan{border:1px solid rgba(212,175,55,.25);border-radius:12px;overflow:hidden;background:#04100b}#yCan{display:block}
+.ybig{position:relative;z-index:2;margin:0 -14px 12px;background:#fff;border-top:2px solid #d4af37;border-bottom:2px solid #d4af37}
+.ybtop{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#f7f7f8;border-bottom:1px solid #e5e7eb;color:#111827;font-size:15px}
+.ybtop b{flex:1}.ylive{font-size:12px;padding:3px 8px;border-radius:10px;background:#eef0f3;color:#6b7280}.ylive.on{background:#dcfce7;color:#15803d}
+.yseg{display:flex;border:1px solid #d1d5db;border-radius:8px;overflow:hidden}.yseg button{background:#fff;border:0;padding:4px 9px;font:inherit;font-size:12px;color:#374151;cursor:pointer}.yseg button.on{background:#2962ff;color:#fff}
+.ybtn{background:#fff;border:1px solid #d1d5db;border-radius:8px;padding:3px 8px;font-size:15px;cursor:pointer}
+.ycv{background:#fff}.yws{font-size:13px;color:#92400e;background:#fffbeb;padding:7px 12px;border-top:1px solid #fde68a}.ybig .ycap{color:#111827;background:#f9fafb;padding:8px 12px;margin:0;border-top:1px solid #e5e7eb;font-size:14px}
 .ycap{min-height:40px;margin-top:8px;font-size:14px;line-height:1.7;color:#f3e6c4}
 .ysm{padding:5px 10px!important;font-size:13px!important}
 .yus .btn{background:#0c1f17;border-color:rgba(212,175,55,.35);color:#f3e6c4}.yus .btn.ygo{background:linear-gradient(135deg,#ffe9a6,#c9962f);color:#1a1205;border:0;font-weight:700}
@@ -172,8 +178,7 @@ nav button.ynav .ydot{position:absolute;top:2px;left:calc(50% + 14px);width:12px
   <div id="keyWarn"></div>
   <div class="card"><h2>📈 الشارت متاع اليوم (15 دقيقة)</h2><div id="chart" class="muted">…</div></div>
   <div class="card"><h2>🧱 المستويات الكبار</h2><div id="lvlBox" class="muted">…</div></div>
-  <div class="card"><h2>📦 المستطيل</h2><div id="boxBox" class="muted">…</div></div>
-  <div class="card"><h2>🎯 الأوامر</h2><div id="ordBox" class="muted">…</div></div>
+  <div class="card"><h2>🎯 دخول يوسف</h2><div id="ysigBox" class="muted">…</div></div>
   <div class="card"><h2>📒 اليوم</h2><div id="dayBox"></div></div>
 </section>
 
@@ -264,7 +269,7 @@ nav button.ynav .ydot{position:absolute;top:2px;left:calc(50% + 14px);width:12px
 <script>
 "use strict";
 /* ---------- lot (0.02 from Monday 21/12/2026) ---------- */
-function LOT() { return rome().iso >= "2026-12-21" ? 0.02 : 0.01; }
+function LOT() { var i = rome().iso; return i >= "2026-12-23" ? 0.01 : i >= "2026-12-21" ? 0.02 : 0.01; }
 function MAXL() { return Math.round(30 * LOT() / 0.01); }
 function EURX() { return 0.91 * LOT() / 0.01; }
 /* ---------- storage ---------- */
@@ -276,19 +281,18 @@ function f2(v) { return (Math.round(v * 100) / 100).toFixed(2); }
 function f0(v) { return String(Math.round(v)); }
 
 var RULES = [
-  "نخدمو من 10:00 لـ 20:00 (إيطاليا). السوق يقرّر: ندخلو كي تجي فرصة جاهزة.",
-  "الفرصة = مستطيل: السعر يدور ساعة على الأقل (4 شمعات 15 دقيقة) بين قمّة وقاع، والعرض بين 8$ و30$. أول مستطيل: الليل 01:00–09:00.",
-  "Buy Stop فوق القمّة بـ 3$، وSell Stop تحت القاع بـ 3$. كل أمر بعيد على السعر 3$ على الأقل.",
-  "درس 02/12: كي يكون الذهب طالع اليوم (+15$ ولا أكثر) ما نبيعوش، وكي يكون هابط ما نشريوش.",
-  "ما نبيعوش على دعم وما نشريوش تحت مقاومة: كي السعر ضرب البلاصة مرّتين ولا أكثر وما سكّرت حتى شمعة وراها.",
-  "SL 19$، TP 38$ (2R)، لوت " + LOT() + (LOT() < 0.02 ? " (0.02 من الإثنين 21/12)." : "."),
-  "صفقة وحدة في وقت واحد: كي يتفعّل أمر، الثاني يتحذف في الحين.",
-  "كي توصل الصفقة 1R (+19$)، الستوب يطلع لسعر الدخول.",
+  "الصندوق متاع الساعة تنحّى (22/12). يوسف هو اللي يعطي الدخول، كيف المتداول المحترف: من الحواجز اللي السوم ضربها برشا مرّات.",
+  "يوسف يدخل في 3 حالات: صدّ على حاجز (3 لمسات ولا أكثر)، كسر الحاجز بسكرة شمعة وراه، ولا رجوع للحاجز المكسور ومسكو. وزيد إشارات الهيكل (قاع فوق قاع، قمّة تحت قمّة).",
+  "ما يدخلش ضدّ اتجاه الساعة (H1).",
+  "SL ورا الحاجز، TP قبل الحاجز الجاي. الربح على الأقل 1.5 مرّة الخطر، ولا يوسف ما يدخلش.",
+  "ما ندخلوش قبل سكرة الشمعة. «جهّز روحك» = تحضير برك، الدخول يجي في رسالة وحدو.",
+  "الدخول من 10:00 لـ 20:00. يوسف يراقب السوق 23 ساعة، أما في الليل بلا دخول وبلا رسائل.",
+  "كل الأخبار الأمريكية اللي تحرّك الذهب: ما ندخلوش 15 دقيقة قبل ولا 15 دقيقة بعد.",
+  "لوت " + LOT() + ". صفقة وحدة في وقت واحد.",
+  "كي توصل الصفقة 1R، الستوب يطلع لسعر الدخول.",
   "🛑 الستوب عمرو ما يتبعّد لتحت. يطلع ولا يقعد في بلاصتو.",
   "بعد صفقة خاسرة: نسكّرو النهار. كي نربحو: أقصى 4 صفقات. حد الخسارة " + MAXL() + "€ في النهار.",
-  "إشارات الهيكل (📈 السوق) تجريبية: معلومة زايدة، موش قاعدة. ما تبدّلش قواعد الصندوق.",
-  "ما ندخلوش قبل خبر قوي بربع ساعة، ولا بعدو بربع ساعة.",
-  "20:00: نحذفو الأوامر اللي ما تفعّلتش. الصفقة المفتوحة تتسكّر قبل 21:55."
+  "21:45: الصفقة المفتوحة تتسكّر قبل 21:55."
 ];
 $("rulesList").innerHTML = RULES.map(function (r) { return "<li>" + esc(r) + "</li>"; }).join("");
 
@@ -521,9 +525,9 @@ function phase() {
   if (t.wd === 0 || t.wd === 6) return { ic: "🌙", t: "ويكاند", s: "ما فماش تداول. الإثنين 10:00 نرجعو." };
   if (d.open) return { ic: "💼", t: "صفقة مفتوحة", s: "شوف «الصفقة». الستوب ما يتمسّش لتحت." };
   if (st.stop) return { ic: "🛑", t: "النهار تسكّر", s: st.loss ? "خسرنا صفقة: القاعدة تقول نرتاحو لغدوة." : "وصلنا 4 صفقات: يعطيك الصحة، نرتاحو." };
-  if (m < 10 * 60) return { ic: "☕", t: "تحضير: الخدمة تبدا 10:00", s: "شوف مستطيل الليل (01:00–09:00)." };
-  if (m < 20 * 60) return { ic: "🟢", t: "وقت التداول 10:00–20:00", s: "كي يجي مستطيل جاهز، الأوامر تطلعلك تحت." };
-  if (m < 21 * 60 + 55) return { ic: "⏰", t: "ما فماش أوامر جداد", s: "احذف الأوامر اللي ما تفعّلتش." };
+  if (m < 10 * 60) return { ic: "☕", t: "تحضير: الدخول يبدا 10:00", s: "يوسف يراقب ويرسم الحواجز. افتح غرفتو تشوف." };
+  if (m < 20 * 60) return { ic: "🟢", t: "وقت التداول 10:00–20:00", s: "يوسف يبعثلك «جهّز روحك» ومبعد الدخول بالـ SL والـ TP." };
+  if (m < 21 * 60 + 55) return { ic: "⏰", t: "ما فماش دخول جديد", s: "الصفقة المفتوحة تتسكّر قبل 21:55." };
   return { ic: "🌙", t: "النهار وفى", s: "غدوة 10:00 إن شاء الله." };
 }
 
@@ -543,7 +547,7 @@ function render() {
 }
 function renderChart() {
   var C = S.candles; if (!C.length) { $("chart").textContent = S.key ? "الشمعات مازالت ما جاتش…" : "—"; return; }
-  var W = 340, H = 180, padR = 44, r = findBox(), pl = plan();
+  var W = 340, H = 180, padR = 44, cur = S.ys && S.ys.cur, pl = { orders: cur ? [{ side: cur.side > 0 ? "buy" : "sell", entry: +f2(mt5(cur.entry)) }, { side: "sl", entry: +f2(mt5(cur.sl)) }, { side: "tp", entry: +f2(mt5(cur.tp)) }] : [] };
   var hi = -1e9, lo = 1e9; C.forEach(function (c) { hi = Math.max(hi, mt5(c.h)); lo = Math.min(lo, mt5(c.l)); });
   (pl.orders || []).forEach(function (o) { hi = Math.max(hi, o.entry); lo = Math.min(lo, o.entry); });
   var pad = (hi - lo) * 0.08 + 1; hi += pad; lo -= pad;
@@ -552,7 +556,6 @@ function renderChart() {
   function Y(v) { return (hi - v) / (hi - lo) * H; }
   var s = '<svg viewBox="0 0 ' + W + " " + (H + 16) + '" width="100%" style="direction:ltr">';
   s += '<rect x="' + X(10 * 60) + '" y="0" width="' + (X(20 * 60) - X(10 * 60)) + '" height="' + H + '" fill="rgba(232,194,102,.06)"/>';
-  var b = r.box || r.b; if (b) s += '<rect x="' + X(b.from) + '" y="' + Y(b.hi) + '" width="' + Math.max(2, X(b.to) - X(b.from)) + '" height="' + Math.max(1, Y(b.lo) - Y(b.hi)) + '" fill="rgba(90,168,255,.10)" stroke="#5aa8ff" stroke-dasharray="3 3"/>';
   levels().filter(function (l) { return l.k === "y" && l.v < hi && l.v > lo; }).forEach(function (l) { s += '<line x1="0" x2="' + (W - padR) + '" y1="' + Y(l.v) + '" y2="' + Y(l.v) + '" stroke="#b48cff" stroke-dasharray="2 4"/><text x="' + (W - padR + 3) + '" y="' + (Y(l.v) + 4) + '" fill="#b48cff" font-size="9">' + (l.n === "قمّة البارح" ? "Y-H" : "Y-L") + "</text>"; });
   var cw = Math.max(1.5, (W - padR) / ((m1 - m0) / 15) * 0.7);
   C.forEach(function (c) {
@@ -561,36 +564,35 @@ function renderChart() {
     var a = Y(mt5(Math.max(c.o, c.c))), z = Y(mt5(Math.min(c.o, c.c)));
     s += '<rect x="' + (x - cw / 2) + '" y="' + a + '" width="' + cw + '" height="' + Math.max(1, z - a) + '" fill="' + col + '"/>';
   });
-  (pl.orders || []).forEach(function (o) { var col = o.side === "buy" ? "#3ccf8e" : "#ff6b6b"; s += '<line x1="0" x2="' + (W - padR) + '" y1="' + Y(o.entry) + '" y2="' + Y(o.entry) + '" stroke="' + col + '" stroke-dasharray="5 4"/><text x="' + (W - padR + 3) + '" y="' + (Y(o.entry) + 4) + '" fill="' + col + '" font-size="10">' + o.entry + "</text>"; });
+  (pl.orders || []).forEach(function (o) { var col = { buy: "#e8c266", sell: "#e8c266", sl: "#ff6b6b", tp: "#3ccf8e" }[o.side]; s += '<line x1="0" x2="' + (W - padR) + '" y1="' + Y(o.entry) + '" y2="' + Y(o.entry) + '" stroke="' + col + '" stroke-dasharray="5 4"/><text x="' + (W - padR + 3) + '" y="' + (Y(o.entry) + 4) + '" fill="' + col + '" font-size="10">' + o.entry + "</text>"; });
   var p = px(); if (p != null) s += '<line x1="0" x2="' + (W - padR) + '" y1="' + Y(p) + '" y2="' + Y(p) + '" stroke="#e8c266" stroke-width=".8"/><text x="' + (W - padR + 3) + '" y="' + (Y(p) + 4) + '" fill="#e8c266" font-size="10">' + f2(p) + "</text>";
   [1, 10, 14, 20].forEach(function (h) { if (h * 60 >= m0) s += '<text x="' + X(h * 60) + '" y="' + (H + 13) + '" fill="#9a9380" font-size="9" text-anchor="middle">' + h + ":00</text>"; });
   $("chart").innerHTML = s + "</svg>";
 }
+function ysReady() { var Y = S.ys || {}, mm = rome().mins; return marketOpen() && mm >= 360 && mm < 1260 && Y.at && Date.now() - Y.at < 15 * 60e3 ? Y.ready || [] : []; }
 function renderBox() {
-  var r = plan(), b = r.box, st = dayStatus(), m = rome().mins, d = day();
-  if (!b) {
-    var why = { nodata: "نستناو السعر والشمعات.", short: "مازال ما فماش ساعة شمعات اليوم.", wild: "آخر ساعة السوق يجري (" + f0(r.w) + "$ أعرض من 30$). نستناو يهدى.", narrow: "آخر ساعة ضيّق برشا (" + f0(r.w) + "$ أقل من 8$). نستناو.", out: "السعر خرج من " + (r.b ? r.b.n : "المستطيل") + " بلا أمر. نستناو مستطيل جديد." }[r.why] || "";
-    var et = boxEta(r), eh = "";
-    if (et) eh = '<div class="note ' + (et.late ? "warn" : "ok") + '" style="margin-top:8px">⏱ ' + esc(et.t) + "</div>";
-    $("boxBox").innerHTML = '<div class="muted">⏳ ما فماش مستطيل جاهز. ' + esc(why) + "</div>" + eh;
-    $("ordBox").innerHTML = '<div class="muted">ما فماش أوامر توّا.</div>'; return;
-  }
-  $("boxBox").innerHTML = '<div class="grid2"><div class="kv"><span>القمّة</span><b>' + f2(b.hi) + '</b></div><div class="kv"><span>القاع</span><b>' + f2(b.lo) + '</b></div><div class="kv"><span>العرض</span><b>' + f2(b.w) + '$</b></div><div class="kv"><span>المدّة</span><b>' + hm(b.from) + "–" + hm(b.to) + "</b></div></div><div class=\"muted\" style=\"margin-top:6px\">✅ " + esc(b.n) + " جاهز.</div>";
-  var allow = !st.stop && !d.open && m >= 10 * 60 && m < 20 * 60 && rome().wd >= 1 && rome().wd <= 5;
-  var h = "";
-  if (!allow) h += '<div class="note warn">' + (d.open ? "عندك صفقة مفتوحة: ما فماش أوامر جداد." : st.stop ? "النهار تسكّر بالقواعد. الأرقام للمعلومة برك." : "برّا وقت التداول (10:00–20:00). الأرقام للمعلومة برك.") + "</div>";
-  r.orders.forEach(function (o) {
-    var buy = o.side === "buy";
-    h += '<div class="order ' + o.side + '"><div class="hd"><b style="color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy Stop" : "🔴 Sell Stop") + '</b><span class="muted">لوت ' + LOT() + '</span></div>' +
-      '<div class="nums"><div><span>الدخول</span><b>' + o.entry + "</b></div><div><span>SL</span><b>" + o.sl + "</b></div><div><span>TP</span><b>" + o.tp + "</b></div></div>" +
-      (function () { var l = lvlNear(o); return l ? '<div class="note warn" style="margin-top:8px">🧱 ' + esc(l.n) + " " + f2(l.v) + " قدّام الأمر بـ " + f0(Math.abs(l.v - o.entry)) + "$. السوم ينجم يوقف غادي.</div>" : ""; })() +
-      gradeHtml(o, b) +
-      (allow ? '<button class="btn wide ' + (buy ? "grn" : "red") + '" style="margin-top:8px" data-fill="' + o.side + '">✅ تفعّل في MT5</button>' : "") + "</div>";
-  });
-  (r.skip || []).forEach(function (x) { h += '<div class="note warn" style="margin-top:6px">' + esc(x) + "</div>"; });
-  if (r.orders.length < 2 && !(r.skip || []).length) h += '<div class="muted" style="margin-top:6px">جهة وحدة برك: الجهة الأخرى قريبة برشا من السعر (أقل من 3$).</div>';
-  if (allow) h += '<div class="muted" style="margin-top:8px">كي يتفعّل واحد، احذف الثاني في MT5 في الحين.</div>';
-  $("ordBox").innerHTML = h;
+  var el = $("ysigBox"); if (!el) return;
+  var Y = S.ys || null, cur = Y && Y.cur, p = px(), h = "", d = day();
+  if (!Y) { el.innerHTML = '<div class="muted">يوسف يبعث من البوت (نسخة 6). حدّث البوت.</div>'; return; }
+  if (cur) {
+    var buy = cur.side > 0, e = mt5(cur.entry), oneR = e + cur.side * cur.R, g = p == null ? null : (p - e) * cur.side;
+    h += '<div class="row" style="justify-content:space-between"><b style="font-size:18px;color:' + (buy ? "var(--grn)" : "var(--red)") + '">' + (buy ? "🟢 Buy" : "🔴 Sell") + " " + f2(e) + '</b><span class="tag ' + (cur.grade === "A" ? "up" : "nt") + '">درجة ' + esc(cur.grade || "") + "</span></div>";
+    h += '<div class="grid2" style="margin-top:8px"><div class="kv"><span>🛑 SL</span><b>' + f2(mt5(cur.sl)) + '</b></div><div class="kv"><span>🎯 TP</span><b>' + f2(mt5(cur.tp)) + '</b></div><div class="kv"><span>1R (طلّع الستوب)</span><b>' + f2(oneR) + '</b></div><div class="kv"><span>توّا</span><b class="' + (g == null ? "" : g >= 0 ? "up" : "dn") + '">' + (g == null ? "—" : (g >= 0 ? "+" : "") + f2(g * EURX()) + "€") + "</b></div></div>";
+    if (cur.be) h += '<div class="note ok" style="margin-top:8px">📍 وصلنا 1R: الستوب لازم يكون على الدخول ' + f2(e) + ".</div>";
+    if (!d.open) h += '<button class="btn pri wide" style="margin-top:8px" data-ylog="1">📌 دخلت: سجّلها في «الصفقة»</button>';
+  } else if (Y.stop) {
+    h += '<div class="muted">🛑 يوسف وقف الدخول اليوم (خسارة، ولا 4 إشارات، ولا حدّ الخسارة).</div>';
+  } else if (ysReady().length) {
+    ysReady().forEach(function (x) {
+      var R = x.y === "R", pl = function (q) { return (q.side > 0 ? "🟢 Buy " : "🔴 Sell ") + f2(mt5(q.entry)) + " · SL " + f2(mt5(q.sl)) + (q.tp != null ? " · TP " + f2(mt5(q.tp)) : " · (حاجز قريب)"); };
+      h += '<div class="note warn">⚡ جهّز روحك: <b>' + f2(mt5(x.p)) + "</b> " + (R ? "مقاومة" : "دعم") + " ×" + x.n + '<div class="muted" style="margin-top:4px">صدّ: ' + pl(x.rej) + "<br>كسر: " + pl(x.brk) + "</div></div>";
+    });
+    h += '<div class="muted" style="margin-top:6px">ما تدخلش قبل سكرة الشمعة: يوسف يبعثلك الدخول كي يتأكّد.</div>';
+  } else if (!marketOpen()) h += '<div class="muted">🌙 السوق مسكّر. يوسف يرجع يراقب الأحد 23:00.</div>';
+  else { var mm = rome().mins; h += '<div class="muted">' + (mm >= 600 && mm < 1200 ? "🕌 يوسف يراقب. ما فماش دخول توّا: يستنّى السوم يجي لحاجز قوي." : "🕌 يوسف يراقب ويرسم الحواجز. الدخول من 10:00 لـ 20:00.") + "</div>"; }
+  var D = Y.day || [];
+  if (D.length) h += '<div class="muted" style="margin-top:8px">' + (marketOpen() ? "اليوم" : "آخر نهار") + ': ' + D.map(function (x) { return (x.side > 0 ? "B " : "S ") + (x.r >= 0 ? "+" : "") + x.r.toFixed(1) + "R"; }).join(" · ") + " = <b>" + f2(D.reduce(function (a, x) { return a + x.eur; }, 0)) + "€</b></div>";
+  el.innerHTML = h;
 }
 function renderDay() {
   var d = day(), st = dayStatus();
@@ -619,7 +621,7 @@ function renderTrade() {
   if (!o) {
     var pf = px();
     $("tradeBox").innerHTML = '<div class="muted">ما فماش صفقة مفتوحة.</div>' +
-      '<div class="note warn" style="margin-top:8px">عندك صفقة في MT5 والتطبيق ما يعرفهاش؟ سجّلها هوني باش ما يعطيكش أوامر جداد.</div>' +
+      '<div class="note warn" style="margin-top:8px">عندك صفقة في MT5 والتطبيق ما يعرفهاش؟ سجّلها هوني باش تتبّعها.</div>' +
       '<div class="row" style="margin-top:8px"><button class="btn grn" data-side="buy" id="sdB">🟢 Buy</button><button class="btn red" data-side="sell" id="sdS">🔴 Sell</button><span class="muted" id="sdLbl">اختار الجهة</span></div>' +
       '<label>سعر الدخول</label><input id="mIn" inputmode="decimal" placeholder="' + (pf != null ? f2(pf) : "") + '">' +
       '<label>الستوب (SL)</label><input id="mSl" inputmode="decimal">' +
@@ -644,12 +646,13 @@ function renderTrade() {
 document.addEventListener("click", function (ev) {
   var b = ev.target.closest("button"); if (!b) return;
   if (b.dataset.v) { document.querySelectorAll("nav button").forEach(function (x) { x.classList.toggle("on", x === b); }); document.querySelectorAll(".view").forEach(function (x) { x.classList.toggle("on", x.id === "v-" + b.dataset.v); }); window.scrollTo(0, 0); return; }
-  if (b.dataset.fill) {
-    var r = plan(), o = (r.orders || []).filter(function (x) { return x.side === b.dataset.fill; })[0]; if (!o) return;
+  if (b.dataset.ylog) {
+    var cu = S.ys && S.ys.cur; if (!cu) return;
+    var o = { side: cu.side > 0 ? "buy" : "sell", entry: +f2(mt5(cu.entry)), sl: +f2(mt5(cu.sl)), tp: +f2(mt5(cu.tp)) };
     var v = prompt("سعر الدخول الحقيقي من MT5 (تداول ← مراكز):", String(o.entry)); if (v == null) return;
     var fill = numOf(v); if (!isFinite(fill)) return;
     var d = day(); d.open = { side: o.side, entry: o.entry, fill: fill, sl: o.sl, sl0: o.sl, tp: o.tp, at: rome().hhmm, moves: 0 }; saveDay();
-    notify("✅ الصفقة تسجّلت. احذف الأمر الثاني في MT5 توّا!", "trade"); render(); return;
+    notify("✅ الصفقة تسجّلت. حطّ الـ SL والـ TP في MT5.", "trade"); render(); return;
   }
   if (b.id === "slBtn") {
     var d2 = day(), o2 = d2.open, nv = numOf($("slIn").value); if (!o2 || !isFinite(nv)) return;
@@ -681,7 +684,7 @@ document.addEventListener("click", function (ev) {
     if (!isFinite(ex)) { $("mMsg").innerHTML = '<div class="note bad">اكتب سعر الخروج.</div>'; return; }
     var rs = Math.round((buyS ? ex - fe : fe - ex) * EURX() * 100) / 100;
     dd.trades.push({ side: S.mSide, fill: fe, exit: ex, result: rs, at: "", out: rome().hhmm }); saveDay(); clearForm();
-    notify("📒 تسجّلت: " + (rs >= 0 ? "+" : "") + f2(rs) + "€. المستطيل الجديد يتحسب من توّا.", ""); render(); return;
+    notify("📒 تسجّلت: " + (rs >= 0 ? "+" : "") + f2(rs) + "€.", ""); render(); return;
   }
   if (b.id === "exBtn") {
     var d3 = day(), o3 = d3.open, ex = numOf($("exIn").value); if (!o3 || !isFinite(ex)) return;
@@ -691,7 +694,7 @@ document.addEventListener("click", function (ev) {
   }
   if (b.id === "botSave") { S.bot = $("botIn").value.trim(); sv("lite-bot", S.bot); $("botMsg").textContent = S.bot ? "✓ تحفظ" : "تفسخ"; S.src = ""; lastF = 0; refresh(true); return; }
   if (b.dataset.tf) { S.tf = +b.dataset.tf; document.querySelectorAll("#tfSeg button").forEach(function (x) { x.classList.toggle("on", x === b); }); renderMkt(); return; }
-  if (b.id === "keySave") { S.key = $("keyIn").value.trim(); sv("lite-key", S.key); $("keyMsg").textContent = S.key ? "✓ تحفظ" : "تفسخ"; refresh(true); return; }
+  if (b.id === "keySave") { S.key = $("keyIn").value.trim(); sv("lite-key", S.key); if (typeof YL !== "undefined") { YL.off = false; YL.tries = 0; if (YL.ws) try { YL.ws.close(); } catch (e) {} setTimeout(ylConnect, 300); } $("keyMsg").textContent = S.key ? "✓ تحفظ" : "تفسخ"; refresh(true); return; }
   if (b.id === "calSave") {
     var c = numOf($("calIn").value);
     if (!isFinite(c) || S.price == null) { $("calMsg").textContent = "اكتب السعر، واستنى السعر العالمي يجي."; return; }
@@ -724,23 +727,16 @@ function once(key, txt, go) { var k = rome().iso + ":" + key; if (S.seen[k]) ret
 function check() {
   var t = rome(), m = t.mins, p = px(), d = day(), st = dayStatus();
   if (t.wd < 1 || t.wd > 5) return;
-  if (m >= 10 * 60 && m < 10 * 60 + 30) once("start", "☀️ 10:00: الخدمة بدات. شوف المستطيل والأوامر.", "home");
-  if (!d.open && !st.stop && m >= 10 * 60 && m < 20 * 60) {
-    var r = plan();
-    if (r.orders && r.orders.length) once("ord" + r.orders.map(function (o) { return o.entry; }).join("-"), "🎯 أوامر جداد: " + r.orders.map(function (o) { return (o.side === "buy" ? "Buy Stop " : "Sell Stop ") + o.entry; }).join(" · ") + ". حطّهم في MT5.", "home");
-    if (p != null && r.orders) r.orders.forEach(function (o) { var hit = o.side === "buy" ? p >= o.entry : p <= o.entry; if (hit) once("hit" + o.entry, "🔔 " + (o.side === "buy" ? "Buy Stop " : "Sell Stop ") + o.entry + " تفعّل تقريباً! ثبّت في MT5، احذف الثاني، واضغط «تفعّل».", "home"); });
-  }
+  if (m >= 10 * 60 && m < 10 * 60 + 30) once("start", "☀️ 10:00: الخدمة بدات. يوسف يبعثلك الدخول كي يجي.", "home");
+  var ycu = S.ys && S.ys.cur;
+  if (ycu && !d.open) once("ys" + ycu.t, "🎯 يوسف: دخول " + (ycu.side > 0 ? "Buy " : "Sell ") + f2(mt5(ycu.entry)) + " · SL " + f2(mt5(ycu.sl)) + " · TP " + f2(mt5(ycu.tp)), "home");
   if (d.open && p != null) {
     var o = d.open, buy = o.side === "buy", risk = Math.abs(o.fill - o.sl0), g = buy ? p - o.fill : o.fill - p;
     if (g >= risk && !(buy ? o.sl >= o.fill : o.sl <= o.fill)) once("1r" + o.fill, "📍 1R! طلّع الستوب لـ " + f2(o.fill) + " (الدخول) في MT5 توّا.", "trade");
     if (buy ? p <= o.sl : p >= o.sl) once("sl" + o.fill, "الستوب تضرب تقريباً (" + f2(o.sl) + "). ثبّت في MT5 وسجّل الخروج.", "trade");
     if (buy ? p >= o.tp : p <= o.tp) once("tp" + o.fill, "🎯 الهدف " + f2(o.tp) + " تضرب تقريباً! الحمد لله. ثبّت وسجّل.", "trade");
   }
-  if (S.src === "bot" && m >= 600 && m < 20 * 60 + 5) {
-    var MKc = mkt(), op = MKc.rp && MKc.rp.open;
-    if (op) once("sx" + op.t, "🧭 إشارة هيكل تجريبية: " + (op.side > 0 ? "شراء Buy" : "بيع Sell") + " · درجة " + op.grade + ". افتح «السوق» تشوف الدخول والـ SL والـ TP.", "mkt");
-  }
-  if (m >= 20 * 60 && m < 20 * 60 + 30 && !d.open) once("cancel", "✖ 20:00: احذف الأوامر اللي ما تفعّلتش في MT5.", "");
+
   if (m >= 21 * 60 + 45 && m < 22 * 60 + 30 && d.open) once("close", "⏰ سكّر الصفقة قبل 21:55.", "trade");
 }
 
@@ -990,7 +986,79 @@ var YS = (function () {
     return c[0] || null;
   }
   var STR = function (n) { return n >= 4 ? "ضربو " + n + " مرّات: تعب برشا، قريب ينكسر" : n === 3 ? "ضربو 3 مرّات: كل لمسة تضعّفو" : "ضربو مرّتين"; };
-  return { levels: levels, pattern: pattern, scan: scan, nextBeyond: nextBeyond, STR: STR, TOL: TOL };
+
+  /* ===== entries like a pro: trade FROM the zones (rejection, retest of a broken zone, or a clean break) =====
+     C = closed M5 candles (last one just closed). Returns {side,entry,sl,tp,R,kind,lvl,n,tgt} or null. */
+  function bodyOf(c) { return Math.abs(c.c - c.o); }
+  function rejects(C, i, p, side) {           /* side -1: bearish rejection at resistance p ; +1 bullish at support p */
+    var c = C[i], pr = C[i - 1], b = bodyOf(c), rng = c.h - c.l; if (rng < 1) return false;
+    if (side < 0) {
+      if (!(c.h >= p - TOL && c.c <= p - BUF && c.c < c.o)) return false;
+      var wick = c.h - Math.max(c.o, c.c), eng = pr && pr.c > pr.o && c.c <= pr.o && c.o >= pr.c;
+      return wick >= 0.6 * b || eng || (pr && pr.h >= p - TOL && b >= 0.5 * rng);
+    }
+    if (!(c.l <= p + TOL && c.c >= p + BUF && c.c > c.o)) return false;
+    var wk = Math.min(c.o, c.c) - c.l, en = pr && pr.c < pr.o && c.c >= pr.o && c.o <= pr.c;
+    return wk >= 0.6 * b || en || (pr && pr.l <= p + TOL && b >= 0.5 * rng);
+  }
+  function target(L, entry, side, R, skip) {
+    var far = L.filter(function (x) { return x !== skip && (side > 0 ? x.p > entry + 0.5 : x.p < entry - 0.5); })
+      .sort(function (a, b) { return side > 0 ? a.p - b.p : b.p - a.p; });
+    var first = far[0];
+    if (first && Math.abs(first.p - entry) < 1.5 * R) return null;            /* a wall too close: no room */
+    var tp = first ? first.p - side * 0.5 : entry + side * 2 * R;              /* stop a bit before the next zone */
+    if (Math.abs(tp - entry) > 3 * R) tp = entry + side * 3 * R;
+    return { tp: tp, lvl: first || null };
+  }
+  function entry(Call, o) {
+    o = o || {}; var C = Call.slice(-WIN), n = C.length; if (n < 20) return null;
+    var c = C[n - 1], L = levels(C), act = L.filter(function (l) { return !l.broken && l.n >= 2; }), MINR = o.minR || 2, MAXR = o.maxR || 9, PAD = o.pad || 1;
+    var cand = [];
+    L.forEach(function (l) {
+      if (l.n < 3) return;
+      var res = l.type === "R";
+      if (!l.broken) {                                                            /* 1) rejection at a zone hit 3+ times */
+        var side = res ? -1 : 1;
+        if (rejects(C, n - 1, l.p, side)) {
+          var sl = side < 0 ? Math.max(c.h, l.p) + PAD : Math.min(c.l, l.p) - PAD;
+          cand.push({ side: side, entry: c.c, sl: sl, kind: "reject", l: l });
+        }
+      } else if (l.broken.t === c.t) {                                           /* 2) clean break, close beyond */
+        var sd = res ? 1 : -1, sl2 = l.p - sd * 2;
+        cand.push({ side: sd, entry: c.c, sl: sl2, kind: "break", l: l });
+      } else if (c.t - l.broken.t <= 60 && c.t - l.broken.t > 0) {               /* 3) back to the broken zone, it holds (role flip) */
+        var s3 = res ? 1 : -1, back = C.slice(0, n - 1).filter(function (x) { return x.t > l.broken.t; });
+        var clean = back.every(function (x) { return s3 > 0 ? x.c > l.p - BUF : x.c < l.p + BUF; });
+        if (clean && rejects(C, n - 1, l.p, s3)) {
+          var sl3 = s3 > 0 ? Math.min(c.l, l.p) - PAD : Math.max(c.h, l.p) + PAD;
+          cand.push({ side: s3, entry: c.c, sl: sl3, kind: "retest", l: l });
+        }
+      }
+    });
+    var best = null;
+    cand.forEach(function (x) {
+      x.R = Math.abs(x.entry - x.sl); if (x.R < MINR || x.R > MAXR) return;
+      var T = target(act, x.entry, x.side, x.R, x.l); if (!T) return;
+      x.tp = T.tp; x.tgt = T.lvl ? T.lvl.p : null; x.rr = Math.abs(x.tp - x.entry) / x.R; if (x.rr < 1.5) return;
+      if (!best || x.l.n > best.l.n) best = x;
+    });
+    if (!best) return null;
+    return { side: best.side, entry: best.entry, sl: best.sl, tp: best.tp, R: best.R, rr: best.rr, kind: best.kind, lvl: best.l.p, n: best.l.n, tgt: best.tgt, t: c.t };
+  }
+  /* "get ready": a zone hit 3+ times is close -> both plans in numbers */
+  function ready(Call, live, o) {
+    o = o || {}; var C = Call.slice(-WIN); if (C.length < 20 || live == null) return [];
+    var L = levels(C), act = L.filter(function (l) { return !l.broken && l.n >= 2; }), PAD = o.pad || 1;
+    return act.filter(function (l) { return l.n >= 3 && Math.abs(live - l.p) <= (o.near || 2.5); }).map(function (l) {
+      var res = l.type === "R", sRej = res ? -1 : 1;
+      var rej = { side: sRej, entry: l.p + sRej * 1, sl: l.p + (res ? PAD + 1 : -PAD - 1) };
+      rej.R = Math.abs(rej.entry - rej.sl); var T1 = target(act, rej.entry, sRej, Math.max(rej.R, 2), l); rej.tp = T1 ? T1.tp : null;
+      var brk = { side: -sRej, entry: l.p - sRej * BUF * 2, sl: l.p + sRej * 2 }; brk.R = Math.abs(brk.entry - brk.sl);
+      var T2 = target(act, brk.entry, -sRej, Math.max(brk.R, 2), l); brk.tp = T2 ? T2.tp : null;
+      return { l: l, rej: rej, brk: brk };
+    });
+  }
+  return { levels: levels, pattern: pattern, scan: scan, nextBeyond: nextBeyond, STR: STR, TOL: TOL, entry: entry, ready: ready };
 })();
 
 /* ---------- 📈 market structure (same rule as the bot) ---------- */
@@ -1631,16 +1699,17 @@ document.addEventListener("click", function (ev) {
 window.addEventListener("resize", function () { if (ROOM.tab === "chart" && ROOM.data) rcDraw(); });
 
 /* ================= 🕌 غرفة يوسف ================= */
-var YU = { open: false, raf: 0, t0: 0, plan: null, sig: "", seenLog: ld("ys-seen", 0), cap: "", capAt: 0 };
+var YU = { open: false, raf: 0, t0: 0, plan: null, sig: "", seenLog: ld("ys-seen", 0), cap: "", capAt: 0, tf: ld("ys-tf", 5) };
 var YVERSE = "﴿قَالَ اجْعَلْنِي عَلَىٰ خَزَائِنِ الْأَرْضِ ۖ إِنِّي حَفِيظٌ عَلِيمٌ﴾";
-function yOn() { var t = rome(); return t.wd >= 1 && t.wd <= 5 && t.mins >= 360 && t.mins < 1200 && marketOpen(); }
+function yOn() { return marketOpen(); }
 function yHm(t) { var m = ((t % 1440) + 1440) % 1440; return (m / 60 < 10 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60); }
 function yState() {
   var Y = S.ys || null, t = rome();
-  if (!yOn()) return { k: "sleep", txt: "🌙 يوسف يرتاح", sub: t.wd === 0 || t.wd === 6 || (t.wd === 5 && t.mins >= 1200) ? "يرجع الإثنين 06:00" : t.mins < 360 ? "يبدا 06:00" : "يرجع غدوة 06:00" };
+  if (!yOn()) return { k: "sleep", txt: "🌙 السوق مسكّر", sub: "يوسف يرجع يراقب الأحد 23:00 كي يحلّ الذهب" };
   if (!Y || !Y.at) return { k: "warn", txt: "🟡 يوسف يراقب من التليفون", sub: "البوت ما بعثش حالة يوسف (حدّث البوت للنسخة 5)" };
   if (Date.now() - Y.at > 10 * 60000) return { k: "warn", txt: "⚠️ البوت ما يردّش", sub: "آخر خبر من يوسف قبل " + Math.round((Date.now() - Y.at) / 60000) + " دقيقة" };
-  return { k: "on", txt: "🟢 يوسف يراقب السوق", sub: "يقرا كل شمعة 5 دقايق · 06:00–20:00" };
+  var night = t.mins < 360 || t.mins >= 1260;
+  return { k: "on", txt: "🟢 يوسف يراقب السوق", sub: night ? "الليل: يراقب ويرسم بلا دخول · الدخول من 10 لـ 20" : "يقرا كل شمعة · 23 ساعة · الدخول من 10:00 لـ 20:00" };
 }
 /* what يوسف sees, computed on the phone from the same candles (same brain as the bot) */
 function yScan() {
@@ -1671,7 +1740,7 @@ function yRender(replay) {
   var st = yState(), R = yScan(), Y = S.ys || {}, off = S.off, h = "";
   h += '<div class="yhead">' + yEmblem(96, st.k === "on") + '<div><div class="yname">يوسف</div><div class="ytag">حفيظ عليم · نائب سبائك</div><div class="ypill ' + st.k + '">' + st.txt + '</div><div class="ysub">' + esc(st.sub) + "</div></div></div>";
   h += '<div class="yverse">' + YVERSE + '<span>يوسف · 55</span></div>';
-  h += '<div class="yc"><div class="row" style="justify-content:space-between"><h2>🖥️ يوسف يحلّل</h2><button class="btn ysm" id="yReplay">🔁 حلّل من جديد</button></div><div class="ycan"><canvas id="yCan"></canvas></div><div class="ycap" id="yCap"></div></div>';
+  h += '<div class="ybig"><div class="ybtop"><b>🖥️ يوسف يرسم</b><span class="ylive" id="yLive"></span><span class="yseg">' + [5, 15, 60].map(function (f) { return '<button data-ytf="' + f + '"' + (YU.tf === f ? ' class="on"' : "") + ">" + (f === 60 ? "H1" : "M" + f) + "</button>"; }).join("") + '</span><button class="ybtn" id="yReplay" aria-label="حلّل من جديد">🔁</button></div><div class="ycv"><canvas id="yCan"></canvas></div><div class="ycap" id="yCap"></div><div class="yws" id="yWs" hidden></div></div>';
   /* levels */
   h += '<div class="yc"><h2>🧱 الحواجز اللي يتبّع فيهم</h2>';
   if (!R) h += '<div class="muted">نستنّاو الشمعات…</div>';
@@ -1706,91 +1775,181 @@ function yRender(replay) {
 }
 function yDur(m) { return m >= 60 ? Math.floor(m / 60) + " س " + (m % 60) + " د" : m + " دقيقة"; }
 
-/* ---------- the analysis animation: candles appear, levels are drawn with the pen, broken ones are erased ---------- */
+/* ---------- the big white screen: candles, يوسف draws the zones, the trade box, live price ---------- */
+function yCandles(tf) {
+  var all = S.m5 || []; if (!all.length) return [];
+  var C = tf === 5 ? all.slice() : SX.agg(all, tf);
+  return C.slice(-(tf === 5 ? 120 : tf === 15 ? 96 : 72));
+}
 function yAnimStart(R, keep) {
   cancelAnimationFrame(YU.raf);
   var cv = $("yCan"); if (!cv) return;
-  var W = cv.parentNode.clientWidth || 340, H = 300, dpr = window.devicePixelRatio || 1;
+  var W = cv.parentNode.clientWidth || 360, H = Math.max(360, Math.min(Math.round(window.innerHeight * 0.62), 640)), dpr = window.devicePixelRatio || 1;
   cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px";
   var ctx = cv.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); try { ctx.direction = "ltr"; } catch (e) {}
-  if (!R || !R.C.length) { ctx.fillStyle = "#8fa89a"; ctx.font = "14px system-ui"; ctx.textAlign = "center"; ctx.fillText("نستنّاو الشمعات…", W / 2, H / 2); $("yCap").textContent = ""; return; }
-  var C = R.C.concat(R.forming && R.forming.t > R.C[R.C.length - 1].t ? [R.forming] : []), off = S.off;
-  var hi = -1e9, lo = 1e9; C.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
-  var act = R.act.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 6);
-  act.forEach(function (l) { hi = Math.max(hi, l.p); lo = Math.min(lo, l.p); });
-  var pad = (hi - lo) * 0.08 + 1; hi += pad; lo -= pad;
-  var PL = 6, PR = 64, PT = 10, PB = 18, cw = (W - PL - PR) / C.length;
-  var X = function (t) { var i = (t - C[0].t) / 5; return PL + (i + 0.5) * cw; }, Yp = function (v) { return PT + (hi - v) / (hi - lo) * (H - PT - PB); };
-  var broken = R.levels.filter(function (l) { return l.broken && l.n >= 2 && l.broken.t >= C[0].t; }).slice(0, 2);
-  var steps = []; var T = 900, used = [Yp(R.live)];
-  act.forEach(function (l) { var y = Yp(l.p) - 4; while (used.some(function (u) { return Math.abs(u - y) < 13; })) y += (y < Yp(R.live) ? -13 : 13); l._ly = y; used.push(y); });
-  act.forEach(function (l) { steps.push({ k: "draw", l: l, a: T, b: T + 650 }); T += 650 + Math.min(l.touches.length, 6) * 110 + 120; });
+  var tf = YU.tf, off = S.off;
+  if (!R || !S.m5 || S.m5.length < 20) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#777"; ctx.font = "15px system-ui"; ctx.textAlign = "center"; ctx.fillText("نستنّاو الشمعات…", W / 2, H / 2); $("yCap").textContent = ""; return; }
+  var Y = S.ys || {}, cur = Y.cur, ready = ysReady();
+  var act = R.act.slice().sort(function (a, b) { return b.n - a.n; }).slice(0, 7);
+  var broken = R.levels.filter(function (l) { return l.broken && l.n >= 3 && R.C.length && l.broken.t >= R.C[0].t; }).slice(0, 3);
+  var PL = 4, PR = 66, PT = 12, PB = 24;
+  /* timing of the drawing */
+  var steps = [], T = 900;
+  act.forEach(function (l) { steps.push({ k: "draw", l: l, a: T, b: T + 700 }); T += 700 + Math.min(l.touches.length, 6) * 120 + 150; });
   broken.forEach(function (l) { steps.push({ k: "erase", l: l, a: T, b: T + 900 }); T += 950; });
-  var pat = R.pat && R.patAt ? { a: T, b: T + 500 } : null; if (pat) T += 600;
-  var endT = T + 400;
-  /* caption: what يوسف concludes */
-  var cap = [], p = R.live;
-  if (R.res) cap.push("المقاومة الأقرب " + f2(R.res.p + off) + " (×" + R.res.n + ") على " + f2(R.res.p - p) + "$");
-  if (R.sup) cap.push("الدعم الأقرب " + f2(R.sup.p + off) + " (×" + R.sup.n + ") على " + f2(p - R.sup.p) + "$");
-  if (R.near.length) cap.push("⚡ " + f2(R.near[0].p + off) + " قرّب ينكسر (" + YS.STR(R.near[0].n) + ")");
+  var boxA = T; if (cur || ready.length) T += 900;
+  var endT = T + 300;
+  /* caption */
+  var p = R.live, cap = [];
+  if (cur) cap.push("صفقة " + (cur.side > 0 ? "Buy" : "Sell") + " من " + f2(cur.entry + off) + " · SL " + f2(cur.sl + off) + " · TP " + f2(cur.tp + off) + (cur.be ? " · الستوب على الدخول ✅" : ""));
+  else if (ready.length) cap.push("⚡ جهّز روحك على " + f2(ready[0].p + off) + " (×" + ready[0].n + "): نستنّى سكرة الشمعة");
+  if (R.res) cap.push("المقاومة " + f2(R.res.p + off) + " (×" + R.res.n + ")");
+  if (R.sup) cap.push("الدعم " + f2(R.sup.p + off) + " (×" + R.sup.n + ")");
   if (R.pat && R.patAt) cap.push("🕯 " + R.pat.name + " على " + f2(R.patAt.p + off));
   if (!cap.length) cap.push("السوق ماشي بلا حواجز قويّة قريبة.");
   var capTxt = "✒️ يوسف: السوم " + f2(p + off) + ". " + cap.join(" · ") + ".";
   YU.t0 = keep && YU.t0 ? YU.t0 - 1e6 : performance.now();
   function ease(x) { return x < 0 ? 0 : x > 1 ? 1 : 1 - Math.pow(1 - x, 3); }
+  var last = 0;
   function frame(now) {
-    var el = now - YU.t0; ctx.clearRect(0, 0, W, H);
-    /* grid + price scale */
-    ctx.strokeStyle = "rgba(212,175,55,.07)"; ctx.lineWidth = 1; ctx.fillStyle = "#7f9a8b"; ctx.font = "10px system-ui"; ctx.textAlign = "left";
-    for (var g = 0; g <= 4; g++) { var gv = lo + (hi - lo) * g / 4, gy = Yp(gv); ctx.beginPath(); ctx.moveTo(PL, gy); ctx.lineTo(W - PR, gy); ctx.stroke(); if (!used.some(function (u) { return Math.abs(u - gy) < 12; })) ctx.fillText(f2(gv + off), W - PR + 3, gy + 3); }
-    /* candles reveal with the scan line */
-    var rev = ease(el / 900) * C.length;
-    C.forEach(function (c, i) {
-      if (i > rev) return; var x = X(c.t), up = c.c >= c.o, col = up ? "#3ccf8e" : "#ff6b6b";
-      ctx.globalAlpha = Math.min(1, rev - i + 0.2); ctx.strokeStyle = col; ctx.fillStyle = col;
-      ctx.beginPath(); ctx.moveTo(x, Yp(c.h)); ctx.lineTo(x, Yp(c.l)); ctx.stroke();
-      var y1 = Yp(Math.max(c.o, c.c)), y2 = Yp(Math.min(c.o, c.c)); ctx.fillRect(x - Math.max(1, cw * 0.32), y1, Math.max(2, cw * 0.64), Math.max(1, y2 - y1));
-    });
-    ctx.globalAlpha = 1;
-    if (el < 900) { var sx = PL + rev * cw; ctx.strokeStyle = "rgba(245,211,122,.9)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, PT); ctx.lineTo(sx, H - PB); ctx.stroke(); ctx.lineWidth = 1; }
-    /* levels */
-    steps.forEach(function (s) {
-      var l = s.l, y = Yp(l.p), x0 = Math.max(PL, X(l.t0)), x1 = W - PR, R2 = l.type === "R", hot = l.n >= 3;
-      var col = hot ? "#f5d37a" : R2 ? "#ff8a7a" : "#5fe0a5";
-      if (s.k === "draw") {
-        if (el < s.a) return; var pr = ease((el - s.a) / (s.b - s.a)), xe = x0 + (x1 - x0) * pr;
-        ctx.save(); if (hot) { ctx.shadowColor = "rgba(245,211,122,.8)"; ctx.shadowBlur = 8 + (el > endT ? 4 * Math.sin(now / 400) : 0); }
-        ctx.strokeStyle = col; ctx.lineWidth = hot ? 2.2 : 1.4; ctx.setLineDash(hot ? [] : [6, 4]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xe, y); ctx.stroke(); ctx.restore();
-        l.touches.slice(-6).forEach(function (tt, k) { var ta = s.b + k * 110; if (el < ta) return; var r = 2 + 3 * (1 - ease((el - ta) / 300)); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(X(tt), y, 3 + r, 0, 7); ctx.globalAlpha = .35; ctx.fill(); ctx.globalAlpha = 1; ctx.beginPath(); ctx.arc(X(tt), y, 2.6, 0, 7); ctx.fill(); });
-        if (pr >= 1) { ctx.fillStyle = col; ctx.font = "bold 10px system-ui"; ctx.textAlign = "left"; ctx.fillText("×" + l.n + " " + f2(l.p + off), W - PR + 3, l._ly); }
-        if (pr < 1) { ctx.font = "18px system-ui"; ctx.textAlign = "center"; ctx.fillText("✒️", xe + 6, y - 6); }
+    var el = now - YU.t0;
+    if (el > endT + 2000 && now - last < 220) { if (YU.open) YU.raf = requestAnimationFrame(frame); return; }   /* idle: ~4 fps for the live price */
+    last = now;
+    var C = yCandles(tf); if (!C.length) return;
+    var live = YL.at && Date.now() - YL.at < 20000 ? YL.price : S.price != null ? S.price : C[C.length - 1].c;
+    var hi = -1e9, lo = 1e9; C.forEach(function (c) { hi = Math.max(hi, c.h); lo = Math.min(lo, c.l); });
+    act.forEach(function (l) { if (l.p < hi + 15 && l.p > lo - 15) { hi = Math.max(hi, l.p); lo = Math.min(lo, l.p); } });
+    if (cur) { hi = Math.max(hi, cur.sl, cur.tp); lo = Math.min(lo, cur.sl, cur.tp); }
+    else ready.slice(0, 2).forEach(function (x) { hi = Math.max(hi, x.p + 7); lo = Math.min(lo, x.p - 7); });
+    var pad = (hi - lo) * 0.06 + 1; hi += pad; lo -= pad;
+    var n = C.length, cw = (W - PL - PR) / (n + 4);
+    var X = function (t) { var lo2 = 0, hi2 = n - 1; if (t <= C[0].t) return PL + 0.5 * cw - (C[0].t - t) / tf * cw; if (t >= C[n - 1].t) return PL + (n - 0.5 + (t - C[n - 1].t) / tf) * cw; while (hi2 - lo2 > 1) { var md = (lo2 + hi2) >> 1; if (C[md].t <= t) lo2 = md; else hi2 = md; } var fr = Math.min(1, (t - C[lo2].t) / tf); return PL + (lo2 + 0.5 + fr) * cw; }, Yp = function (v) { return PT + (hi - v) / (hi - lo) * (H - PT - PB); };
+    var xR = W - PR;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    /* grid + axes */
+    var step = [1, 2, 5, 10, 20, 25, 50][0]; var rng = hi - lo; [1, 2, 5, 10, 20, 25, 50, 100].some(function (s2) { step = s2; return rng / s2 <= 8; });
+    ctx.strokeStyle = "#eef0f3"; ctx.lineWidth = 1; ctx.fillStyle = "#6b7280"; ctx.font = "11px system-ui"; ctx.textAlign = "left";
+    for (var g = Math.ceil(lo / step) * step; g <= hi; g += step) { var gy = Yp(g); ctx.beginPath(); ctx.moveTo(PL, gy); ctx.lineTo(xR, gy); ctx.stroke(); ctx.fillText(f2(g + off), xR + 5, gy + 4); }
+    var every = Math.max(1, Math.round(n / 5));
+    for (var k = 0; k < n; k += every) { var gx = X(C[k].t); ctx.beginPath(); ctx.moveTo(gx, PT); ctx.lineTo(gx, H - PB); ctx.stroke(); ctx.textAlign = "center"; ctx.fillText(yHm(C[k].t), gx, H - 7); }
+    ctx.strokeStyle = "#d1d5db"; ctx.beginPath(); ctx.moveTo(xR, PT); ctx.lineTo(xR, H - PB); ctx.stroke();
+    /* zones as bands (axis labels never sit on top of each other) */
+    var labs = [];
+    steps.forEach(function (s2) {
+      var l = s2.l; if (l.p > hi || l.p < lo) return;
+      var y = Yp(l.p), bh = Math.max(3, Yp(l.p - YS.TOL) - Yp(l.p + YS.TOL)), x0 = Math.max(PL, X(l.t0)), RR = l.type === "R", hot = l.n >= 3;
+      var col = RR ? "239,83,80" : "38,166,154";
+      if (s2.k === "draw") {
+        if (el < s2.a) return; var pr = ease((el - s2.a) / (s2.b - s2.a)), xe = x0 + (xR - x0) * pr;
+        ctx.fillStyle = "rgba(" + col + "," + (hot ? 0.16 : 0.08) + ")"; ctx.fillRect(x0, y - bh / 2, xe - x0, bh);
+        ctx.strokeStyle = "rgba(" + col + "," + (hot ? 0.95 : 0.55) + ")"; ctx.lineWidth = hot ? 2 : 1.2; ctx.setLineDash(hot ? [] : [6, 4]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xe, y); ctx.stroke(); ctx.setLineDash([]);
+        l.touches.slice(-6).forEach(function (tt, k2) { var ta = s2.b + k2 * 120; if (el < ta || tt < C[0].t) return; var r = 3 + 3 * (1 - ease((el - ta) / 300)); ctx.fillStyle = "rgba(" + col + ",.25)"; ctx.beginPath(); ctx.arc(X(tt), y, r + 3, 0, 7); ctx.fill(); ctx.fillStyle = "rgb(" + col + ")"; ctx.beginPath(); ctx.arc(X(tt), y, 3, 0, 7); ctx.fill(); });
+        if (pr >= 1) labs.push({ y: y, col: col, txt: f2(l.p + off), tag: "×" + l.n + (RR ? " مقاومة" : " دعم") });
+        else { ctx.font = "20px system-ui"; ctx.textAlign = "center"; ctx.fillText("✒️", xe + 8, y - 8); }
       } else {
-        if (el < s.a) return; var pe = ease((el - s.a) / (s.b - s.a)), xb = X(l.broken.t), xs = x0 + (xb - x0) * (1 - pe);
-        ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]); ctx.globalAlpha = 0.2; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xb, y); ctx.stroke(); ctx.globalAlpha = 1;
-        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xs, y); ctx.stroke(); ctx.setLineDash([]);
-        if (pe < 1) { ctx.font = "18px system-ui"; ctx.textAlign = "center"; ctx.fillText("🧽", xs, y + 6); }
-        else { ctx.fillStyle = "#c9b27a"; ctx.font = "10px system-ui"; ctx.textAlign = "center"; ctx.fillText("✖ " + f2(l.p + off), Math.max(PL + 34, Math.min(W - PR - 34, xb)), y + (R2 ? -6 : 14)); }
+        if (el < s2.a) return; var pe = ease((el - s2.a) / (s2.b - s2.a)), xb = X(l.broken.t), xs = x0 + (xb - x0) * (1 - pe);
+        ctx.strokeStyle = "rgba(107,114,128,.5)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xb, y); ctx.stroke(); ctx.setLineDash([]);
+        if (pe < 1) { ctx.strokeStyle = "rgb(" + col + ")"; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xs, y); ctx.stroke(); ctx.font = "20px system-ui"; ctx.textAlign = "center"; ctx.fillText("🧽", xs, y + 7); }
+        else { var lx = Math.max(PL + 50, Math.min(xR - 50, xb)), clash = cur && lx > X(cur.t) - 60; if (!clash) { ctx.fillStyle = "#6b7280"; ctx.font = "11px system-ui"; ctx.textAlign = "center"; ctx.fillText("✖ " + f2(l.p + off) + " انكسر", lx, y + (RR ? -6 : 14)); } }
       }
     });
-    /* pattern on the last closed candle */
-    if (pat && el >= pat.a) { var lc = R.C[R.C.length - 1], px2 = X(lc.t), py = Yp(R.pat.dir < 0 ? lc.h : lc.l) + (R.pat.dir < 0 ? -10 : 10), pp = ease((el - pat.a) / 500);
-      ctx.strokeStyle = "#f5d37a"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(px2, py, 6 + 6 * (1 - pp) + (el > endT ? 2 * Math.sin(now / 300) : 0), 0, 7); ctx.stroke();
-      ctx.fillStyle = "#f5d37a"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "right"; ctx.globalAlpha = pp; ctx.fillText(R.pat.name, px2 - 10, py + (R.pat.dir < 0 ? -6 : 14)); ctx.globalAlpha = 1; }
+    /* axis labels of the zones: stacked, never on top of each other */
+    labs.sort(function (a, b) { return a.y - b.y; });
+    var prevY = -1e9; labs.forEach(function (L2) { L2.ay = Math.max(L2.y, prevY + 19); prevY = L2.ay; });
+    var over = labs.length ? labs[labs.length - 1].ay - (H - PB - 10) : 0; if (over > 0) labs.forEach(function (L2) { L2.ay -= over; });
+    var tagPrev = -1e9;
+    labs.forEach(function (L2) {
+      ctx.fillStyle = "rgb(" + L2.col + ")"; ctx.fillRect(xR + 1, L2.ay - 9, PR - 2, 18); ctx.fillStyle = "#fff"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "left"; ctx.fillText(L2.txt, xR + 4, L2.ay + 4);
+      if (Math.abs(L2.ay - L2.y) > 1) { ctx.strokeStyle = "rgb(" + L2.col + ")"; ctx.beginPath(); ctx.moveTo(xR - 6, L2.y); ctx.lineTo(xR + 1, L2.ay); ctx.stroke(); }
+      if (L2.y - tagPrev >= 16) { ctx.fillStyle = "rgb(" + L2.col + ")"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "right"; ctx.fillText(L2.tag, xR - 8, L2.y - 5); tagPrev = L2.y; }
+    });
+    /* the trade box (TradingView style) or the "get ready" plans */
+    var boxLines = null;
+    if (el >= boxA) {
+      var bp = ease((el - boxA) / 900);
+      if (cur) {
+        var xa = Math.max(PL, X(cur.t)), xb2 = xa + (xR - xa) * bp, ye = Yp(cur.entry), ys = Yp(cur.sl), yt = Yp(cur.tp);
+        ctx.fillStyle = "rgba(239,83,80,.18)"; ctx.fillRect(xa, Math.min(ye, ys), xb2 - xa, Math.abs(ys - ye));
+        ctx.fillStyle = "rgba(41,98,255,.16)"; ctx.fillRect(xa, Math.min(ye, yt), xb2 - xa, Math.abs(yt - ye));
+        var boxLines = function () {
+          [[cur.entry, "#374151", (cur.side > 0 ? "Buy " : "Sell ") + f2(cur.entry + off)], [cur.sl, "#ef5350", "SL " + f2(cur.sl + off)], [cur.tp, "#2962ff", "TP " + f2(cur.tp + off)]].forEach(function (q) {
+            var yy = Yp(q[0]); ctx.strokeStyle = q[1]; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(xa, yy); ctx.lineTo(xb2, yy); ctx.stroke();
+            if (bp >= 1) { ctx.font = "bold 11px system-ui"; ctx.textAlign = "left"; var tw = ctx.measureText(q[2]).width + 8, lx2 = xa + 4; ctx.fillStyle = q[1]; ctx.fillRect(lx2, yy - 9, tw, 17); ctx.fillStyle = "#fff"; ctx.fillText(q[2], lx2 + 4, yy + 4); }
+          });
+          if (cur.be && bp >= 1) { ctx.fillStyle = "#16a34a"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "right"; ctx.fillText("✅ الستوب على الدخول", xR - 6, ye + (cur.side > 0 ? 24 : -14)); }
+        };
+      } else boxLines = function () { ready.slice(0, 2).forEach(function (x) {
+        [[x.rej, "صدّ"], [x.brk, "كسر"]].forEach(function (q) {
+          var pl = q[0]; if (!pl || pl.entry > hi || pl.entry < lo) return; var yy = Yp(pl.entry), col2 = pl.side > 0 ? "#16a34a" : "#dc2626", x0 = PL + (xR - PL) * 0.4;
+          var above = pl.entry >= x.p;
+          ctx.strokeStyle = col2; ctx.globalAlpha = bp; ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.moveTo(x0, yy); ctx.lineTo(xR, yy); ctx.stroke(); ctx.setLineDash([]);
+          var t3 = (pl.side > 0 ? "Buy " : "Sell ") + f2(pl.entry + off) + " · SL " + f2(pl.sl + off); ctx.font = "bold 11px system-ui"; ctx.textAlign = "left"; var w3 = ctx.measureText(t3).width + 10, y3 = above ? yy - 20 : yy + 3;
+          ctx.fillStyle = "rgba(255,255,255,.92)"; ctx.fillRect(x0, y3, w3, 17); ctx.strokeStyle = col2; ctx.strokeRect(x0, y3, w3, 17); ctx.fillStyle = col2; ctx.fillText(t3, x0 + 5, y3 + 12.5);
+          var t4 = q[1] === "صدّ" ? "كان صدّ" : "كان كسر"; ctx.textAlign = "right"; ctx.fillText(t4, x0 - 4, y3 + 12.5); ctx.globalAlpha = 1;
+        });
+      }); };
+    }
+    /* candles (revealed by the scan line) */
+    var rev = ease(el / 900) * n;
+    C.forEach(function (c, i) {
+      if (i > rev) return; c = C[i];
+      var isLast = i === n - 1, cc = isLast && live != null && tf === 5 ? { o: c.o, h: Math.max(c.h, live), l: Math.min(c.l, live), c: live } : c;
+      var x = X(c.t), up = cc.c >= cc.o, col = up ? "#26a69a" : "#ef5350"; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, Yp(cc.h)); ctx.lineTo(x, Yp(cc.l)); ctx.stroke();
+      var y1 = Yp(Math.max(cc.o, cc.c)), y2 = Yp(Math.min(cc.o, cc.c)); ctx.fillRect(x - Math.max(1, cw * 0.36), y1, Math.max(2, cw * 0.72), Math.max(1, y2 - y1));
+    });
+    if (boxLines) boxLines();
+    if (el < 900) { var sx = PL + rev * cw; ctx.strokeStyle = "rgba(41,98,255,.8)"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(sx, PT); ctx.lineTo(sx, H - PB); ctx.stroke(); ctx.lineWidth = 1; }
     /* live price */
-    if (el > 900) { var ly = Yp(p), pulse = 3 + 2 * Math.sin(now / 250); ctx.strokeStyle = "rgba(245,211,122,.55)"; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(PL, ly); ctx.lineTo(W - PR, ly); ctx.stroke(); ctx.setLineDash([]);
-      ctx.fillStyle = "#f5d37a"; ctx.beginPath(); ctx.arc(X(C[C.length - 1].t), ly, pulse, 0, 7); ctx.fill();
-      ctx.fillStyle = "#1a1205"; ctx.fillRect(W - PR + 1, ly - 8, PR - 2, 16); ctx.fillStyle = "#f5d37a"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "left"; ctx.fillText(f2(p + off), W - PR + 4, ly + 4); }
-    /* caption typewriter */
-    var ce = $("yCap"); if (ce) { var n = el < endT ? 0 : Math.min(capTxt.length, Math.floor((el - endT) / 22)); var want = el < endT ? "✒️ يوسف يقرا الشموع…" : capTxt.slice(0, n); if (ce.textContent !== want) ce.textContent = want; }
+    if (el > 900 && live != null) {
+      var ly = Yp(live), upd = live >= C[n - 1].o, pc = upd ? "#26a69a" : "#ef5350";
+      ctx.strokeStyle = pc; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(PL, ly); ctx.lineTo(xR, ly); ctx.stroke(); ctx.setLineDash([]);
+      var pulse = 3 + 2 * Math.sin(now / 250); ctx.fillStyle = pc; ctx.beginPath(); ctx.arc(X(C[n - 1].t), ly, pulse, 0, 7); ctx.fill();
+      ctx.fillRect(xR + 1, ly - 10, PR - 2, 20); ctx.fillStyle = "#fff"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "left"; ctx.fillText(f2(live + off), xR + 4, ly + 4);
+    }
+    /* caption + live badge */
+    var ce = $("yCap"); if (ce) { var nn = el < endT ? 0 : Math.min(capTxt.length, Math.floor((el - endT) / 20)); var want = el < endT ? "✒️ يوسف يقرا الشموع ويرسم…" : capTxt.slice(0, nn); if (ce.textContent !== want) ce.textContent = want; }
+    var lb = $("yLive"); if (lb) { var lv = YL.at && Date.now() - YL.at < 20000, t2 = lv ? "⚡ مباشر" : "🕐 كل دقيقة"; if (lb.textContent !== t2) { lb.textContent = t2; lb.className = "ylive" + (lv ? " on" : ""); } }
+    var we = $("yWs"); if (we) { var wt = !S.key ? "⚡ باش يولّي السوم مباشر بالثانية: حطّ مفتاح Twelve Data في «الإعدادات»." : YL.off ? "⚡ " + YL.err + ". السوم يجي من البوت كل دقيقة. كان تحب مباشر بالثانية: خطّة Grow ب 29$ في الشهر." : ""; if (we.textContent !== wt) { we.textContent = wt; we.hidden = !wt; } }
     if (YU.open) YU.raf = requestAnimationFrame(frame);
   }
   YU.raf = requestAnimationFrame(frame);
 }
+
+/* ---------- ⚡ live price (Twelve Data WebSocket, with the key saved on this phone) ---------- */
+var YL = { ws: null, price: null, at: 0, err: "", tries: 0, hb: 0, off: false };
+function ylConnect() {
+  if (YL.ws || YL.off || !S.key || !marketOpen() || typeof WebSocket === "undefined") return;
+  try {
+    var ws = new WebSocket("wss://ws.twelvedata.com/v1/quotes/price?apikey=" + encodeURIComponent(S.key)); YL.ws = ws;
+    ws.onopen = function () { ws.send(JSON.stringify({ action: "subscribe", params: { symbols: "XAU/USD" } })); clearInterval(YL.hb); YL.hb = setInterval(function () { try { ws.send(JSON.stringify({ action: "heartbeat" })); } catch (e) {} }, 10000); };
+    ws.onmessage = function (ev) {
+      var j; try { j = JSON.parse(ev.data); } catch (e) { return; }
+      if (j.event === "subscribe-status") { if (j.status !== "ok" || (j.fails && j.fails.length)) { YL.err = "الخطّة البلاش ما تعطيش الذهب مباشر"; YL.off = true; try { ws.close(); } catch (e) {} } else { YL.err = ""; YL.tries = 0; } }
+      if (j.event === "price" && isFinite(+j.price)) ylTick(+j.price);
+    };
+    ws.onerror = function () { YL.err = "الاتصال المباشر ما نجحش"; };
+    ws.onclose = function () { clearInterval(YL.hb); YL.ws = null; if (!YL.off && YL.tries < 6) { YL.tries++; setTimeout(ylConnect, 4000 * YL.tries); } };
+  } catch (e) { YL.err = String(e.message || e); }
+}
+function ylTick(p) {
+  YL.price = p; YL.at = Date.now();
+  S.price = p; S.priceAt = Date.now();
+  var C = S.m5; if (C && C.length) {
+    var t = rome(), T = t.day * 1440 + Math.floor(t.mins / 5) * 5, c = C[C.length - 1];
+    if (T > c.t && T - c.t <= 10) C.push({ t: T, o: c.c, h: Math.max(c.c, p), l: Math.min(c.c, p), c: p });
+    else if (T === c.t) { c.h = Math.max(c.h, p); c.l = Math.min(c.l, p); c.c = p; }
+  }
+  var pv = $("pxVal"); if (pv) pv.textContent = f2(p + S.off);
+}
+document.addEventListener("visibilitychange", function () { if (document.hidden) { YL.tries = 99; if (YL.ws) try { YL.ws.close(); } catch (e) {} } else { YL.tries = 0; setTimeout(ylConnect, 500); } });
+setTimeout(ylConnect, 1500); setInterval(ylConnect, 60000);
 document.addEventListener("click", function (ev) {
   var b = ev.target.closest("button"); if (!b) return;
   if (b.id === "yNav" || b.id === "yHomeBtn") { yOpen(); return; }
   if (b.id === "yClose") { yClose(); return; }
   if (b.id === "yReplay") { YU.sig = ""; yRender(true); return; }
+  if (b.dataset.ytf) { YU.tf = +b.dataset.ytf; sv("ys-tf", YU.tf); document.querySelectorAll("[data-ytf]").forEach(function (x) { x.classList.toggle("on", x === b); }); yAnimStart(yScan(), true); return; }
   if (b.id === "yOffice") { yClose(); if (typeof roomOpen === "function") { ROOM.tab = "log"; roomOpen(); } return; }
 });
 setInterval(yHomeCard, 30000);
