@@ -232,8 +232,9 @@ nav button.ynav .ydot{position:absolute;top:2px;left:calc(50% + 14px);width:12px
     <div class="row" style="margin-top:8px"><button class="btn pri" id="botSave">حفظ</button><span class="muted" id="botMsg"></span></div>
   </div>
   <div class="card"><h2>📏 قيس سعر MT5</h2>
-    <div class="muted">اكتب السعر اللي تشوفو توّا في MT5 (Sell)، والتطبيق يضبط الفرق وحدو.</div>
-    <label>سعر MT5 توّا</label><input id="calIn" inputmode="decimal" placeholder="3609.50">
+    <div class="muted">اكتب الزوز أسعار اللي تشوفهم توّا في MT5: البيع (الخطّ الرمادي) والشراء (الخطّ الأحمر). التطبيق يضبط الفرق والسبريد وحدو.</div>
+    <label>سعر البيع Sell (الرمادي)</label><input id="calIn" inputmode="decimal" placeholder="3609.50">
+    <label>سعر الشراء Buy (الأحمر)</label><input id="calAsk" inputmode="decimal" placeholder="3609.80">
     <div class="row" style="margin-top:8px"><button class="btn pri" id="calSave">اضبط</button><span class="muted" id="calMsg"></span></div>
   </div>
   <div class="card"><h2>🔔 التنبيهات</h2>
@@ -298,7 +299,7 @@ $("rulesList").innerHTML = RULES.map(function (r) { return "<li>" + esc(r) + "</
 
 /* ---------- state ---------- */
 var S = {
-  key: ld("lite-key", ""), off: ld("lite-off", 0.8),
+  key: ld("lite-key", ""), off: ld("lite-off", 0.8), spr: ld("lite-spr", 0),
   price: null, priceAt: 0, candles: [], candAt: 0, err: "",
   day: ld("lite-day", null), seen: ld("lite-seen", {}), usage: ld("lite-usage", { d: "", n: 0 }),
   bot: ld("lite-bot", "https://sabaek-bot.barhoumibourhen1.workers.dev"), m5: [], src: "", feedAt: 0, feedErr: "", botUsed: null, tf: 5
@@ -698,7 +699,9 @@ document.addEventListener("click", function (ev) {
   if (b.id === "calSave") {
     var c = numOf($("calIn").value);
     if (!isFinite(c) || S.price == null) { $("calMsg").textContent = "اكتب السعر، واستنى السعر العالمي يجي."; return; }
-    S.off = Math.round((c - S.price) * 100) / 100; sv("lite-off", S.off); $("calMsg").textContent = "✓ تضبط"; render(); return;
+    S.off = Math.round((c - S.price) * 100) / 100; sv("lite-off", S.off);
+    var a2 = numOf($("calAsk").value); if (isFinite(a2) && a2 > c && a2 - c < 20) { S.spr = Math.round((a2 - c) * 100) / 100; sv("lite-spr", S.spr); }
+    $("calMsg").textContent = "✓ تضبط" + (S.spr ? " · السبريد " + f2(S.spr) + "$" : ""); render(); return;
   }
   if (b.id === "notifBtn") { if ("Notification" in window) Notification.requestPermission().then(function (p) { b.textContent = p === "granted" ? "✓ مسموح" : "ما تسمحش"; }); else b.textContent = "التليفون ما يدعمش (زيد التطبيق للشاشة الرئيسية قبل)"; return; }
   if (b.id === "testBtn") { notify("🔔 هذا تنبيه تجريبي من Sabaek.", ""); return; }
@@ -1906,6 +1909,9 @@ function yAnimStart(R, keep) {
       ctx.strokeStyle = pc; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.moveTo(PL, ly); ctx.lineTo(xR, ly); ctx.stroke(); ctx.setLineDash([]);
       var pulse = 3 + 2 * Math.sin(now / 250); ctx.fillStyle = pc; ctx.beginPath(); ctx.arc(X(C[n - 1].t), ly, pulse, 0, 7); ctx.fill();
       ctx.fillRect(xR + 1, ly - 10, PR - 2, 20); ctx.fillStyle = "#fff"; ctx.font = "bold 12px system-ui"; ctx.textAlign = "left"; ctx.fillText(f2(live + off), xR + 4, ly + 4);
+      if (S.spr > 0) { var ay2 = Yp(live + S.spr), ayl = Math.min(ay2, ly - 21); ctx.strokeStyle = "#ef5350"; ctx.setLineDash([6, 3]); ctx.beginPath(); ctx.moveTo(PL, ay2); ctx.lineTo(xR, ay2); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#ef5350"; ctx.fillRect(xR + 1, ayl - 10, PR - 2, 20); ctx.fillStyle = "#fff"; ctx.fillText(f2(live + off + S.spr), xR + 4, ayl + 4);
+        ctx.fillStyle = "#ef5350"; ctx.font = "bold 11px system-ui"; ctx.textAlign = "right"; ctx.fillText("شراء", xR - 6, ay2 - 4); ctx.fillStyle = pc; ctx.fillText("بيع", xR - 6, ly + 14); }
     }
     /* caption + live badge */
     var ce = $("yCap"); if (ce) { var nn = el < endT ? 0 : Math.min(capTxt.length, Math.floor((el - endT) / 20)); var want = el < endT ? "✒️ يوسف يقرا الشموع ويرسم…" : capTxt.slice(0, nn); if (ce.textContent !== want) ce.textContent = want; }
