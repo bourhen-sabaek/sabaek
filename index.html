@@ -287,7 +287,7 @@ var RULES = [
   "ما يدخلش ضدّ اتجاه الساعة (H1).",
   "SL ورا الحاجز، TP قبل الحاجز الجاي. الربح على الأقل 1.5 مرّة الخطر، ولا يوسف ما يدخلش.",
   "ما ندخلوش قبل سكرة الشمعة. «جهّز روحك» = تحضير برك، الدخول يجي في رسالة وحدو.",
-  "الدخول من 10:00 لـ 20:00. يوسف يراقب السوق 23 ساعة، أما في الليل بلا دخول وبلا رسائل.",
+  "الدخول من 10:00 لـ 20:00. يوسف يراقب من 06:00 لـ 23:00، والبوت يرتاح كل ليلة من 23:00 لـ 06:00.",
   "كل الأخبار الأمريكية اللي تحرّك الذهب: ما ندخلوش 15 دقيقة قبل ولا 15 دقيقة بعد.",
   "لوت " + LOT() + ". صفقة وحدة في وقت واحد.",
   "كي توصل الصفقة 1R، الستوب يطلع لسعر الدخول.",
@@ -589,7 +589,8 @@ function renderBox() {
       h += '<div class="note warn">⚡ جهّز روحك: <b>' + f2(mt5(x.p)) + "</b> " + (R ? "مقاومة" : "دعم") + " ×" + x.n + '<div class="muted" style="margin-top:4px">صدّ: ' + pl(x.rej) + "<br>كسر: " + pl(x.brk) + "</div></div>";
     });
     h += '<div class="muted" style="margin-top:6px">ما تدخلش قبل سكرة الشمعة: يوسف يبعثلك الدخول كي يتأكّد.</div>';
-  } else if (!marketOpen()) h += '<div class="muted">🌙 السوق مسكّر. يوسف يرجع يراقب الأحد 23:00.</div>';
+  } else if (!marketOpen()) h += '<div class="muted">🌙 السوق مسكّر. يوسف يرجع يراقب الإثنين 06:00.</div>';
+  else if (rome().mins >= 1380 || rome().mins < 360) h += '<div class="muted">🌙 يوسف يرتاح من 23:00 لـ 06:00. يرجع يراقب الصباح إن شاء الله.</div>';
   else { var mm = rome().mins; h += '<div class="muted">' + (mm >= 600 && mm < 1200 ? "🕌 يوسف يراقب. ما فماش دخول توّا: يستنّى السوم يجي لحاجز قوي." : "🕌 يوسف يراقب ويرسم الحواجز. الدخول من 10:00 لـ 20:00.") + "</div>"; }
   var D = (Y.day || []).filter(function (x) { return x && isFinite(x.r) && isFinite(x.eur); });
   if (D.length) h += '<div class="muted" style="margin-top:8px">' + (marketOpen() ? "اليوم" : "آخر نهار") + ': ' + D.map(function (x) { return (x.side > 0 ? "B " : "S ") + (x.r >= 0 ? "+" : "") + x.r.toFixed(1) + "R"; }).join(" · ") + " = <b>" + f2(D.reduce(function (a, x) { return a + x.eur; }, 0)) + "€</b></div>";
@@ -1708,11 +1709,12 @@ function yOn() { return marketOpen(); }
 function yHm(t) { var m = ((t % 1440) + 1440) % 1440; return (m / 60 < 10 ? "0" : "") + Math.floor(m / 60) + ":" + (m % 60 < 10 ? "0" : "") + (m % 60); }
 function yState() {
   var Y = S.ys || null, t = rome();
-  if (!yOn()) return { k: "sleep", txt: "🌙 السوق مسكّر", sub: "يوسف يرجع يراقب الأحد 23:00 كي يحلّ الذهب" };
-  if (!Y || !Y.at) return { k: "warn", txt: "🟡 يوسف يراقب من التليفون", sub: "البوت ما بعثش حالة يوسف (حدّث البوت للنسخة 5)" };
+  if (!yOn()) return { k: "sleep", txt: "🌙 السوق مسكّر", sub: "الذهب يحلّ الأحد 23:00، ويوسف يرجع يراقب الإثنين 06:00" };
+  if (t.mins >= 1380 || t.mins < 360) return { k: "sleep", txt: "🌙 يوسف يرتاح", sub: "البوت يسكّر كل ليلة من 23:00 لـ 06:00" + (YL.at && Date.now() - YL.at < 20000 ? " · السوم المباشر يخدم" : "") };
+  if (!Y || !Y.at) return { k: "warn", txt: "🟡 يوسف يراقب من التليفون", sub: "البوت ما بعثش حالة يوسف (استنّى دقيقة، ولّا حدّث البوت)" };
   if (Date.now() - Y.at > 10 * 60000) return { k: "warn", txt: "⚠️ البوت ما يردّش", sub: "آخر خبر من يوسف قبل " + Math.round((Date.now() - Y.at) / 60000) + " دقيقة" };
   var night = t.mins < 360 || t.mins >= 1260;
-  return { k: "on", txt: "🟢 يوسف يراقب السوق", sub: night ? "الليل: يراقب ويرسم بلا دخول · الدخول من 10 لـ 20" : "يقرا كل شمعة · 23 ساعة · الدخول من 10:00 لـ 20:00" };
+  return { k: "on", txt: "🟢 يوسف يراقب السوق", sub: night ? "الليل: يراقب بلا دخول حتّى 23:00 · الدخول من 10 لـ 20" : "يقرا كل شمعة من 06:00 لـ 23:00 · الدخول من 10:00 لـ 20:00" };
 }
 /* what يوسف sees, computed on the phone from the same candles (same brain as the bot) */
 function yScan() {
