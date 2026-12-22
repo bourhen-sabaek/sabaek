@@ -928,14 +928,19 @@ var SX = (function () {
 /* ===== YS: يوسف — level/touch/break/pattern brain (shared by the bot and Sabaek Lite) ===== */
 /* candles: [{t,o,h,l,c}] closed M5, t = Rome-local minutes since 1970. Needs SX (structure.js). */
 var YS = (function () {
-  var TOL = 1.5, BUF = 0.5, WIN = 96; /* 1.5$ = same level, close 0.5$ beyond = broken, last 8 hours */
+  var TOL = 1.5, BUF = 0.5, WIN = 96, FB = 6; /* 1.5$ = same level, close 0.5$ beyond = broken, last 8 hours */
   function vis(C, j, lvl, isR) { var c = C[j]; return isR ? c.h >= lvl - TOL : c.l <= lvl + TOL; }
   /* one candidate level from one swing: walk forward, count visits, stop at the first close beyond */
   function walk(C, s) {
     var isR = s.type === "H", lvl = s.p, n = 1, tl = s.t, last = s.i, broken = null, fakes = [], touchT = [s.t];
     for (var j = s.i + 1; j < C.length; j++) {
       var c = C[j];
-      if (isR ? c.c > lvl + BUF : c.c < lvl - BUF) { broken = { t: c.t, c: c.c, j: j }; break; }
+      if (isR ? c.c > lvl + BUF : c.c < lvl - BUF) {
+        /* a pro waits: if within the next FB candles the price closes back inside, it was a FAKE break, the level still holds */
+        var back = -1; for (var q = j + 1; q <= Math.min(C.length - 1, j + FB); q++) { if (isR ? C[q].c < lvl : C[q].c > lvl) { back = q; break; } }
+        if (back < 0) { broken = { t: c.t, c: c.c, j: j }; break; }
+        fakes.push(C[back].t); n++; touchT.push(c.t); last = back; tl = C[back].t; j = back; continue;
+      }
       if (vis(C, j, lvl, isR)) {
         if (j - last > 2) { n++; touchT.push(c.t); }
         last = j; tl = c.t;
@@ -1066,7 +1071,7 @@ var YS = (function () {
       return { l: l, rej: rej, brk: brk };
     });
   }
-  return { levels: levels, pattern: pattern, scan: scan, nextBeyond: nextBeyond, STR: STR, TOL: TOL, entry: entry, ready: ready };
+  return { levels: levels, pattern: pattern, scan: scan, nextBeyond: nextBeyond, STR: STR, TOL: TOL, entry: entry, ready: ready, setFB: function (v) { FB = v; } };
 })();
 
 /* ---------- 📈 market structure (same rule as the bot) ---------- */
@@ -1859,7 +1864,7 @@ function yAnimStart(R, keep) {
         if (el < s2.a) return; var pe = ease((el - s2.a) / (s2.b - s2.a)), xb = X(l.broken.t), xs = x0 + (xb - x0) * (1 - pe);
         ctx.strokeStyle = "rgba(107,114,128,.5)"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 3]); ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xb, y); ctx.stroke(); ctx.setLineDash([]);
         if (pe < 1) { ctx.strokeStyle = "rgb(" + col + ")"; ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(xs, y); ctx.stroke(); ctx.font = "20px system-ui"; ctx.textAlign = "center"; ctx.fillText("🧽", xs, y + 7); }
-        else { var lx = Math.max(PL + 50, Math.min(xR - 50, xb)), clash = cur && lx > X(cur.t) - 60; if (!clash) { ctx.fillStyle = "#6b7280"; ctx.font = "11px system-ui"; ctx.textAlign = "center"; ctx.fillText("✖ " + f2(l.p + off) + " انكسر", lx, y + (RR ? -6 : 14)); } }
+        else { var lx = Math.max(PL + 50, Math.min(xR - 50, xb)), clash = cur && lx > X(cur.t) - 60; if (!clash) { ctx.font = "11px system-ui"; var bt = "✖ " + f2(l.p + off) + " انكسر", bw = ctx.measureText(bt).width + 8, by = y + (RR ? -18 : 4); ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(lx - bw / 2, by, bw, 15); ctx.fillStyle = "#6b7280"; ctx.textAlign = "center"; ctx.fillText(bt, lx, by + 11.5); } }
       }
     });
     /* axis labels of the zones: stacked, never on top of each other */
